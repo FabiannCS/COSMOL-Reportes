@@ -26,6 +26,7 @@ $pRec                   = isset($pRec) ? (int)$pRec : 1;
 $totalPaginasRec        = isset($totalPaginasRec) ? (int)$totalPaginasRec : 1;
 $pRecl                  = isset($pRecl) ? (int)$pRecl : 1;
 $totalPaginasRecl       = isset($totalPaginasRecl) ? (int)$totalPaginasRecl : 1;
+$ordenRecl              = isset($ordenRecl) && $ordenRecl === 'recientes' ? 'recientes' : 'antiguos';
 
 $totalPendientes = count($reconexiones) + count($reclamos);
 

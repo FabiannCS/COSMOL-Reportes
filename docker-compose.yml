@@ -4,8 +4,9 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: cosmol_reportes_app
+    restart: unless-stopped
     ports:
-      - "8082:80"
+      - "${APP_PORT:-8082}:80"
     volumes:
       - .:/var/www/html
     depends_on:
@@ -15,6 +16,7 @@ services:
   db:
     image: postgres:16
     container_name: cosmol_reportes_db
+    restart: unless-stopped
     ports:
       - "5434:5432"
     environment:

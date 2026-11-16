@@ -7,7 +7,9 @@
  * @var int $pRec
  * @var int $totalPaginasRec
  * @var int $pRecl
+ * @var string $ordenRecl
  */
+$paramOrdenRecl = (isset($ordenRecl) && $ordenRecl === 'recientes') ? '&orden_recl=recientes' : '';
 ?>
 <div class="card border shadow-sm rounded-3 mb-4" id="tabla-reconexiones" style="border-color: #e2e8f0;">
     <div class="card-header bg-white border-bottom py-3 px-3 px-sm-4 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2" style="border-color: #e2e8f0;">
@@ -236,17 +238,17 @@
                 <nav aria-label="Paginación Reconexiones">
                     <ul class="pagination pagination-sm mb-0 flex-wrap justify-content-center">
                         <li class="page-item <?= ($pRec <= 1) ? 'disabled' : '' ?>">
-                            <a class="page-link" href="?prec=<?= $pRec - 1 ?>&precl=<?= $pRecl ?>#tabla-reconexiones" <?= ($pRec <= 1) ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
+                            <a class="page-link" href="?prec=<?= $pRec - 1 ?>&precl=<?= $pRecl ?><?= $paramOrdenRecl ?>#tabla-reconexiones" <?= ($pRec <= 1) ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
                                 Anterior
                             </a>
                         </li>
                         <?php for ($i = 1; $i <= $totalPaginasRec; $i++): ?>
                             <li class="page-item <?= ($i === $pRec) ? 'active' : '' ?>">
-                                <a class="page-link" href="?prec=<?= $i ?>&precl=<?= $pRecl ?>#tabla-reconexiones"><?= $i ?></a>
+                                <a class="page-link" href="?prec=<?= $i ?>&precl=<?= $pRecl ?><?= $paramOrdenRecl ?>#tabla-reconexiones"><?= $i ?></a>
                             </li>
                         <?php endfor; ?>
                         <li class="page-item <?= ($pRec >= $totalPaginasRec) ? 'disabled' : '' ?>">
-                            <a class="page-link" href="?prec=<?= $pRec + 1 ?>&precl=<?= $pRecl ?>#tabla-reconexiones" <?= ($pRec >= $totalPaginasRec) ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
+                            <a class="page-link" href="?prec=<?= $pRec + 1 ?>&precl=<?= $pRecl ?><?= $paramOrdenRecl ?>#tabla-reconexiones" <?= ($pRec >= $totalPaginasRec) ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
                                 Siguiente
                             </a>
                         </li>
