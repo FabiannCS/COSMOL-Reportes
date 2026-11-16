@@ -94,7 +94,7 @@ $isActive = function ($path) use ($currentUri) {
                 <li class="nav-item">
                     <a class="nav-link <?= $activeHistorial ? 'active' : '' ?>" href="/administrador/historial" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Trabajos Concluidos">
                         <i class="bi bi-clock-history"></i>
-                        <span style="color: #f8fafc;">Trabajos en revision</span>
+                        <span style="color: #f8fafc;">Trabajos concluidos</span>
                     </a>
                 </li>
             <?php endif; ?>

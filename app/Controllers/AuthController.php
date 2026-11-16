@@ -49,6 +49,9 @@ class AuthController extends Controller
         $user = $usuarioModel->findByUsername($username);
 
         if ($user && password_verify($password, $user['password_hash'])) {
+            // Regenerar ID de sesión para prevenir fijación de sesión (Session Fixation - OWASP)
+            session_regenerate_id(true);
+
             $permisoModel = new \App\Models\Permiso();
             $permisos = $permisoModel->getClavesByRol($user['id_rol']);
 
