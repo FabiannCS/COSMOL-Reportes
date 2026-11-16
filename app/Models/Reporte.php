@@ -115,11 +115,12 @@ class Reporte extends Model
         $sql = "SELECT 
                     COALESCE(NULLIF(c.codigo_socio, 0)::text, COALESCE(NULLIF(c.telefono, ''), ('ID_' || c.id_consulta::text))) AS socio_key,
                     c.codigo_socio,
-                    MAX(c.nombres) AS nombres,
-                    MAX(c.telefono) AS telefono,
+                    COALESCE((ARRAY_AGG(c.nombres ORDER BY c.id_consulta DESC) FILTER (WHERE c.nombres IS NOT NULL AND c.nombres != ''))[1], MAX(c.nombres)) AS nombres,
+                    COALESCE((ARRAY_AGG(c.telefono ORDER BY c.id_consulta DESC) FILTER (WHERE c.telefono IS NOT NULL AND c.telefono != ''))[1], MAX(c.telefono)) AS telefono,
                     COUNT(c.id_consulta) AS total_consultas,
-                    MAX(c.fecha_consulta) AS ultima_fecha,
-                    MAX(c.hora_consulta) AS ultima_hora
+                    (ARRAY_AGG(c.fecha_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_fecha,
+                    (ARRAY_AGG(c.hora_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_hora,
+                    MAX(c.id_consulta) AS max_id
                 FROM consulta c
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
@@ -149,7 +150,7 @@ class Reporte extends Model
         }
 
         $sql .= " GROUP BY socio_key, c.codigo_socio";
-        $sql .= " ORDER BY ultima_fecha DESC, ultima_hora DESC, socio_key DESC";
+        $sql .= " ORDER BY max_id DESC";
         $sql .= " LIMIT :limit OFFSET :offset";
 
         $stmt = $this->db()->prepare($sql);
@@ -259,7 +260,7 @@ class Reporte extends Model
             $params[':id_tipo'] = $filtros['id_tipo'];
         }
 
-        $sql .= " ORDER BY c.fecha_consulta DESC, c.hora_consulta DESC, c.id_consulta DESC";
+        $sql .= " ORDER BY c.id_consulta DESC";
 
         $stmt = $this->db()->prepare($sql);
         $stmt->execute($params);
@@ -283,11 +284,12 @@ class Reporte extends Model
         $sql = "SELECT 
                     COALESCE(NULLIF(c.codigo_socio, 0)::text, COALESCE(NULLIF(c.telefono, ''), ('ID_' || c.id_consulta::text))) AS socio_key,
                     c.codigo_socio,
-                    MAX(c.nombres) AS nombres,
-                    MAX(c.telefono) AS telefono,
+                    COALESCE((ARRAY_AGG(c.nombres ORDER BY c.id_consulta DESC) FILTER (WHERE c.nombres IS NOT NULL AND c.nombres != ''))[1], MAX(c.nombres)) AS nombres,
+                    COALESCE((ARRAY_AGG(c.telefono ORDER BY c.id_consulta DESC) FILTER (WHERE c.telefono IS NOT NULL AND c.telefono != ''))[1], MAX(c.telefono)) AS telefono,
                     COUNT(c.id_consulta) AS total_consultas,
-                    MAX(c.fecha_consulta) AS ultima_fecha,
-                    MAX(c.hora_consulta) AS ultima_hora
+                    (ARRAY_AGG(c.fecha_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_fecha,
+                    (ARRAY_AGG(c.hora_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_hora,
+                    MAX(c.id_consulta) AS max_id
                 FROM consulta c
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
@@ -316,7 +318,7 @@ class Reporte extends Model
         }
 
         $sql .= " GROUP BY socio_key, c.codigo_socio";
-        $sql .= " ORDER BY ultima_fecha DESC, ultima_hora DESC, socio_key DESC";
+        $sql .= " ORDER BY max_id DESC";
 
         $stmt = $this->db()->prepare($sql);
         $stmt->execute($params);
@@ -357,7 +359,7 @@ class Reporte extends Model
             $params[':buscar'] = '%' . $filtros['buscar'] . '%';
         }
 
-        $sql .= " ORDER BY c.fecha_consulta DESC, c.hora_consulta DESC, c.id_consulta DESC";
+        $sql .= " ORDER BY c.id_consulta DESC";
         $sql .= " LIMIT :limit OFFSET :offset";
 
         $stmt = $this->db()->prepare($sql);
@@ -444,7 +446,7 @@ class Reporte extends Model
             $params[':buscar'] = '%' . $filtros['buscar'] . '%';
         }
 
-        $sql .= " ORDER BY c.fecha_consulta DESC, c.hora_consulta DESC, c.id_consulta DESC";
+        $sql .= " ORDER BY c.id_consulta DESC";
 
         $stmt = $this->db()->prepare($sql);
         $stmt->execute($params);
@@ -519,11 +521,12 @@ class Reporte extends Model
         $sql = "SELECT 
                     COALESCE(NULLIF(c.codigo_socio, 0)::text, COALESCE(NULLIF(c.telefono, ''), ('ID_' || c.id_consulta::text))) AS socio_key,
                     c.codigo_socio,
-                    MAX(c.nombres) AS nombres,
-                    MAX(c.telefono) AS telefono,
+                    COALESCE((ARRAY_AGG(c.nombres ORDER BY c.id_consulta DESC) FILTER (WHERE c.nombres IS NOT NULL AND c.nombres != ''))[1], MAX(c.nombres)) AS nombres,
+                    COALESCE((ARRAY_AGG(c.telefono ORDER BY c.id_consulta DESC) FILTER (WHERE c.telefono IS NOT NULL AND c.telefono != ''))[1], MAX(c.telefono)) AS telefono,
                     COUNT(c.id_consulta) AS total_consultas,
-                    MAX(c.fecha_consulta) AS ultima_fecha,
-                    MAX(c.hora_consulta) AS ultima_hora
+                    (ARRAY_AGG(c.fecha_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_fecha,
+                    (ARRAY_AGG(c.hora_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_hora,
+                    MAX(c.id_consulta) AS max_id
                 FROM consulta c
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
@@ -553,7 +556,7 @@ class Reporte extends Model
         }
 
         $sql .= " GROUP BY socio_key, c.codigo_socio";
-        $sql .= " ORDER BY ultima_fecha DESC, ultima_hora DESC, socio_key DESC";
+        $sql .= " ORDER BY max_id DESC";
         $sql .= " LIMIT :limit OFFSET :offset";
 
         $stmt = $this->db()->prepare($sql);
@@ -663,7 +666,7 @@ class Reporte extends Model
             $params[':id_tipo'] = $filtros['id_tipo'];
         }
 
-        $sql .= " ORDER BY c.fecha_consulta DESC, c.hora_consulta DESC, c.id_consulta DESC";
+        $sql .= " ORDER BY c.id_consulta DESC";
 
         $stmt = $this->db()->prepare($sql);
         $stmt->execute($params);
@@ -687,11 +690,12 @@ class Reporte extends Model
         $sql = "SELECT 
                     COALESCE(NULLIF(c.codigo_socio, 0)::text, COALESCE(NULLIF(c.telefono, ''), ('ID_' || c.id_consulta::text))) AS socio_key,
                     c.codigo_socio,
-                    MAX(c.nombres) AS nombres,
-                    MAX(c.telefono) AS telefono,
+                    COALESCE((ARRAY_AGG(c.nombres ORDER BY c.id_consulta DESC) FILTER (WHERE c.nombres IS NOT NULL AND c.nombres != ''))[1], MAX(c.nombres)) AS nombres,
+                    COALESCE((ARRAY_AGG(c.telefono ORDER BY c.id_consulta DESC) FILTER (WHERE c.telefono IS NOT NULL AND c.telefono != ''))[1], MAX(c.telefono)) AS telefono,
                     COUNT(c.id_consulta) AS total_consultas,
-                    MAX(c.fecha_consulta) AS ultima_fecha,
-                    MAX(c.hora_consulta) AS ultima_hora
+                    (ARRAY_AGG(c.fecha_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_fecha,
+                    (ARRAY_AGG(c.hora_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_hora,
+                    MAX(c.id_consulta) AS max_id
                 FROM consulta c
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')
@@ -720,7 +724,7 @@ class Reporte extends Model
         }
 
         $sql .= " GROUP BY socio_key, c.codigo_socio";
-        $sql .= " ORDER BY ultima_fecha DESC, ultima_hora DESC, socio_key DESC";
+        $sql .= " ORDER BY max_id DESC";
 
         $stmt = $this->db()->prepare($sql);
         $stmt->execute($params);
@@ -761,7 +765,7 @@ class Reporte extends Model
             $params[':buscar'] = '%' . $filtros['buscar'] . '%';
         }
 
-        $sql .= " ORDER BY c.fecha_consulta DESC, c.hora_consulta DESC, c.id_consulta DESC";
+        $sql .= " ORDER BY c.id_consulta DESC";
         $sql .= " LIMIT :limit OFFSET :offset";
 
         $stmt = $this->db()->prepare($sql);
@@ -848,7 +852,7 @@ class Reporte extends Model
             $params[':buscar'] = '%' . $filtros['buscar'] . '%';
         }
 
-        $sql .= " ORDER BY c.fecha_consulta DESC, c.hora_consulta DESC, c.id_consulta DESC";
+        $sql .= " ORDER BY c.id_consulta DESC";
 
         $stmt = $this->db()->prepare($sql);
         $stmt->execute($params);

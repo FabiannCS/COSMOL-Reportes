@@ -111,6 +111,12 @@ class AdministradorController extends Controller
         if ($pRec > $totalPaginasRec && $totalPaginasRec > 0) $pRec = $totalPaginasRec;
         $reconexionesPaginadas = array_slice($reconexiones, ($pRec - 1) * $porPagina, $porPagina);
 
+        // Parámetro de orden para reclamos: 'antiguos' (por defecto, prioridad SLA) o 'recientes' (invertido)
+        $ordenRecl = isset($_GET['orden_recl']) && $_GET['orden_recl'] === 'recientes' ? 'recientes' : 'antiguos';
+        if ($ordenRecl === 'recientes') {
+            $reclamos = array_reverse($reclamos);
+        }
+
         $totalReclamos = count($reclamos);
         $pRecl = isset($_GET['precl']) ? (int)$_GET['precl'] : 1;
         if ($pRecl < 1) $pRecl = 1;
@@ -130,6 +136,7 @@ class AdministradorController extends Controller
             'totalPaginasRecl'        => $totalPaginasRecl,
             'reclamosAlcantarillado'  => $reclamosAlcantarillado,
             'reclamosAguaPotable'     => $reclamosAguaPotable,
+            'ordenRecl'               => $ordenRecl,
             'errores'                 => $errores,
         ], 'main');
     }

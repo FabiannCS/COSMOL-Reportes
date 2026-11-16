@@ -1,7 +1,7 @@
 <?php
 /**
  * Vista Orquestadora: Reportes y Auditoría de Consultas del Chatbot de WhatsApp
- * Archivo: app/Views/reportes/Reportes_chatbot.php
+ * Archivo: app/Views/reportes/reportes_chatbot.php
  * 
  * Segmentada en componentes modulares en app/Views/reportes/partials/:
  *  - tarjetas_kpi.php    -> Tarjetas métricas y auditoría interactiva (incluye Pagos QR)
@@ -29,33 +29,44 @@
 $totalesPorTipo = isset($totalesPorTipo) ? $totalesPorTipo : [];
 $vista          = isset($vista) ? $vista : 'socios';
 
-// Asignación de estilos semánticos por tipo de evento del Chatbot
+// Asignación de estilos semánticos por tipo de evento del Chatbot (Sobriedad institucional en tonos de azul)
 $getTipoBadgeClass = function ($idTipo) {
     switch ((int)$idTipo) {
-        case 1:  return 'bg-primary-subtle text-primary border-primary-subtle';
-        case 2:  return 'bg-warning-subtle text-dark border-warning-subtle';
-        case 3:  return 'bg-info-subtle text-info-emphasis border-info-subtle';
-        case 4:  return 'bg-danger-subtle text-danger border-danger-subtle';
-        case 5:  return 'bg-success-subtle text-success border-success-subtle';
-        case 6:  return 'bg-secondary-subtle text-secondary border-secondary-subtle';
-        case 7:  return 'bg-primary-subtle text-primary border-primary-subtle';
-        case 8:  return 'bg-info-subtle text-primary border-info-subtle';
-        case 12: return 'bg-info-subtle text-primary border-info-subtle'; // Pago Código QR
-        default: return 'bg-light text-secondary border-secondary-subtle';
+        // Tono Azul Primario: Transacciones operativas y gestiones directas
+        case 1:  // Autenticación / Acceso
+        case 2:  // Consulta de Deuda
+        case 4:  // Registro de Reclamo
+        case 5:  // Solicitud de Reconexión
+        case 12: // Auditoría Pago QR
+            return 'bg-primary-subtle text-primary border-primary-subtle';
+        
+        // Tono Azul Suave: Eventos informativos o consultas pasivas
+        case 3:  // Historial de Consumo
+        case 6:  // Ubicación de Oficinas
+        case 7:  // Hablar con Operador
+        case 8:  // Estado de Solicitud
+        case 9:  // Descarga Factura PDF
+        case 10: // Pago Multipago
+        case 11: // Pago al Paso
+            return 'bg-info-subtle text-primary border-info-subtle';
+            
+        default: 
+            return 'bg-light text-secondary border-secondary-subtle';
     }
 };
 
 $getTipoBorderColor = function ($idTipo) {
     switch ((int)$idTipo) {
         case 1:  return '#0284c7'; // Azul COSMOL (Autenticación)
-        case 2:  return '#f59e0b'; // Ámbar (Deuda)
-        case 3:  return '#0ea5e9'; // Cian (Consumo)
-        case 4:  return '#ef4444'; // Rojo (Reclamo)
-        case 5:  return '#10b981'; // Esmeralda (Reconexión)
-        case 6:  return '#64748b'; // Pizarra (Oficinas)
-        case 7:  return '#6366f1'; // Índigo (Agente)
-        case 8:  return '#8b5cf6'; // Violeta (Estado)
-        case 12: return '#7c3aed'; // Violeta Fintech (Auditoría Pago QR)
+        case 2:  return '#0284c7'; // Azul Primario (Deuda)
+        case 3:  return '#0ea5e9'; // Cian / Azul Suave (Consumo)
+        case 4:  return '#0284c7'; // Azul Primario (Reclamo)
+        case 5:  return '#0284c7'; // Azul Primario (Reconexión)
+        case 6:  return '#0ea5e9'; // Azul Suave (Oficinas)
+        case 7:  return '#0ea5e9'; // Azul Suave (Operador)
+        case 8:  return '#0ea5e9'; // Azul Suave (Estado)
+        case 9:  return '#0ea5e9'; // Azul Suave (Factura PDF)
+        case 12: return '#0284c7'; // Azul Primario (Pago QR)
         default: return '#64748b';
     }
 };
