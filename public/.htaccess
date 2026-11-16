@@ -1,3 +1,18 @@
+# ── 0. Seguridad de Servidor Web y Prevención de Listado de Directorios ─────
+Options -Indexes
+
+# Bloquear acceso a archivos ocultos (inician con punto)
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Bloquear acceso directo a archivos de configuración o scripts
+<FilesMatch "\.(env|sql|ini|sh|bak|log|conf|md|lock)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
