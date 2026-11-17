@@ -35,6 +35,8 @@ return [
         '/reportes/exportar'            => ['ReporteController', 'exportar',            ['auth', 'permission:reportes.exportar']],
         '/reportes/app-movil'           => ['ReporteController', 'visualizarAppMovil',  ['auth', 'permission:reportes.ver']],
         '/reportes/app-movil/exportar'  => ['ReporteController', 'exportarAppMovil',    ['auth', 'permission:reportes.exportar']],
+        '/reportes/app-socios'          => ['ReporteController', 'visualizarAppMovil',  ['auth', 'permission:reportes.ver']],
+        '/reportes/app-socios/exportar' => ['ReporteController', 'exportarAppMovil',    ['auth', 'permission:reportes.exportar']],
     ],
     'POST' => [
         // Autenticación

@@ -65,6 +65,7 @@ class Reporte extends Model
                     LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                     WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
                       AND (u.username != 'app_movil' OR u.username IS NULL)
+                      AND (c.id_usuario != 3 OR c.id_usuario IS NULL)
         ";
 
         $params = [];
@@ -125,7 +126,8 @@ class Reporte extends Model
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
-                  AND (u.username != 'app_movil' OR u.username IS NULL)";
+                  AND (u.username != 'app_movil' OR u.username IS NULL)
+                  AND (c.id_usuario != 3 OR c.id_usuario IS NULL)";
 
         $params = [];
 
@@ -177,7 +179,8 @@ class Reporte extends Model
                 FROM consulta c
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
-                  AND (u.username != 'app_movil' OR u.username IS NULL)";
+                  AND (u.username != 'app_movil' OR u.username IS NULL)
+                  AND (c.id_usuario != 3 OR c.id_usuario IS NULL)";
 
         $params = [];
 
@@ -243,6 +246,7 @@ class Reporte extends Model
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
                   AND (u.username != 'app_movil' OR u.username IS NULL)
+                  AND (c.id_usuario != 3 OR c.id_usuario IS NULL)
                   AND COALESCE(NULLIF(c.codigo_socio, 0)::text, COALESCE(NULLIF(c.telefono, ''), ('ID_' || c.id_consulta::text))) IN (" . implode(', ', $inPlaceholders) . ")";
 
         if (!empty($filtros['fecha_inicio'])) {
@@ -293,7 +297,8 @@ class Reporte extends Model
                 FROM consulta c
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
-                  AND (u.username != 'app_movil' OR u.username IS NULL)";
+                  AND (u.username != 'app_movil' OR u.username IS NULL)
+                  AND (c.id_usuario != 3 OR c.id_usuario IS NULL)";
 
         $params = [];
 
@@ -335,7 +340,8 @@ class Reporte extends Model
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
-                  AND (u.username != 'app_movil' OR u.username IS NULL)";
+                  AND (u.username != 'app_movil' OR u.username IS NULL)
+                  AND (c.id_usuario != 3 OR c.id_usuario IS NULL)";
 
         $params = [];
 
@@ -383,7 +389,8 @@ class Reporte extends Model
                 FROM consulta c
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
-                  AND (u.username != 'app_movil' OR u.username IS NULL)";
+                  AND (u.username != 'app_movil' OR u.username IS NULL)
+                  AND (c.id_usuario != 3 OR c.id_usuario IS NULL)";
 
         $params = [];
 
@@ -422,7 +429,8 @@ class Reporte extends Model
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
-                  AND (u.username != 'app_movil' OR u.username IS NULL)";
+                  AND (u.username != 'app_movil' OR u.username IS NULL)
+                  AND (c.id_usuario != 3 OR c.id_usuario IS NULL)";
 
         $params = [];
 
@@ -473,7 +481,7 @@ class Reporte extends Model
                     SELECT c.id_consulta, c.id_tipo
                     FROM consulta c
                     LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                    WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')
+                    WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
                       AND (c.id_tipo != 4 OR c.id_tipo IS NULL)
         ";
 
@@ -492,15 +500,18 @@ class Reporte extends Model
         }
 
         $sql .= " ) c ON t.id_tipo = c.id_tipo
-                WHERE t.id_tipo IN (1, 5, 9, 10, 12)
+                WHERE t.id_tipo IN (1, 2, 3, 5, 9, 10, 11, 12)
                 GROUP BY t.id_tipo, t.nombre, t.descripcion
                 ORDER BY CASE t.id_tipo
                     WHEN 1 THEN 1
-                    WHEN 5 THEN 2
-                    WHEN 9 THEN 3
-                    WHEN 10 THEN 4
-                    WHEN 12 THEN 5
-                    ELSE 6
+                    WHEN 2 THEN 2
+                    WHEN 3 THEN 3
+                    WHEN 5 THEN 4
+                    WHEN 9 THEN 5
+                    WHEN 10 THEN 6
+                    WHEN 11 THEN 7
+                    WHEN 12 THEN 8
+                    ELSE 9
                 END";
 
         $stmt = $this->db()->prepare($sql);
@@ -530,7 +541,7 @@ class Reporte extends Model
                 FROM consulta c
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')
+                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
                   AND (c.id_tipo != 4 OR c.id_tipo IS NULL)";
 
         $params = [];
@@ -582,7 +593,7 @@ class Reporte extends Model
         $sql = "SELECT COUNT(DISTINCT COALESCE(NULLIF(c.codigo_socio, 0)::text, COALESCE(NULLIF(c.telefono, ''), ('ID_' || c.id_consulta::text))))
                 FROM consulta c
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')
+                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
                   AND (c.id_tipo != 4 OR c.id_tipo IS NULL)";
 
         $params = [];
@@ -647,7 +658,7 @@ class Reporte extends Model
                 FROM consulta c
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')
+                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
                   AND (c.id_tipo != 4 OR c.id_tipo IS NULL)
                   AND COALESCE(NULLIF(c.codigo_socio, 0)::text, COALESCE(NULLIF(c.telefono, ''), ('ID_' || c.id_consulta::text))) IN (" . implode(', ', $inPlaceholders) . ")";
 
@@ -698,7 +709,7 @@ class Reporte extends Model
                     MAX(c.id_consulta) AS max_id
                 FROM consulta c
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')
+                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
                   AND (c.id_tipo != 4 OR c.id_tipo IS NULL)";
 
         $params = [];
@@ -740,7 +751,7 @@ class Reporte extends Model
                 FROM consulta c
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')
+                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
                   AND (c.id_tipo != 4 OR c.id_tipo IS NULL)";
 
         $params = [];
@@ -788,7 +799,7 @@ class Reporte extends Model
         $sql = "SELECT COUNT(*)
                 FROM consulta c
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')
+                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
                   AND (c.id_tipo != 4 OR c.id_tipo IS NULL)";
 
         $params = [];
@@ -827,7 +838,7 @@ class Reporte extends Model
                 FROM consulta c
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')
+                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
                   AND (c.id_tipo != 4 OR c.id_tipo IS NULL)";
 
         $params = [];

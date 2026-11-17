@@ -105,11 +105,10 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
 
     <!-- Tarjetas de Auditoría por Tipo de Consulta (KPIs Clicables para Filtrado Rápido) -->
     <?php if (!empty($totalesPorTipo)): ?>
-        <div class="row g-2 g-md-3 row-cols-2 row-cols-sm-3 row-cols-xl-5 mb-4">
+        <div class="row g-2 g-md-3 row-cols-2 row-cols-sm-2 row-cols-md-4 mb-4">
             <?php foreach ($totalesPorTipo as $tipoStat): ?>
                 <?php
                 $idTipoStat = (int)$tipoStat['id_tipo'];
-                // Conservar únicamente las 5 tarjetas prioritarias configuradas
                 if (!isset($tarjetasConfig[$idTipoStat])) {
                     continue;
                 }
