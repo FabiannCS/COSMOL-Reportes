@@ -7,15 +7,38 @@
  * @var int $pRecl
  * @var int $totalPaginasRecl
  * @var int $pRec
+ * @var string $ordenRecl
  */
+$ordenRecl = isset($ordenRecl) && $ordenRecl === 'recientes' ? 'recientes' : 'antiguos';
 ?>
 <div class="card border shadow-sm rounded-3 mb-4" id="tabla-reclamos" style="border-color: #e2e8f0;">
-    <div class="card-header bg-white border-bottom py-3 px-3 px-sm-4 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2" style="border-color: #e2e8f0;">
+    <div class="card-header bg-white border-bottom py-3 px-3 px-sm-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2" style="border-color: #e2e8f0;">
         <div>
-            <h5 class="card-title fw-bold mb-0 text-dark fs-6">Reclamos Técnicos Pendientes</h5>
+            <h5 class="card-title fw-bold mb-0 text-dark fs-6 d-inline-flex align-items-center gap-2 flex-wrap">
+                Reclamos Técnicos Pendientes
+                <?php if ($ordenRecl === 'recientes'): ?>
+                    <span class="badge bg-warning-subtle text-dark border border-warning-subtle fw-normal" style="font-size: 0.70rem;">
+                        <i class="bi bi-arrow-down-up me-1"></i>Más recientes primero
+                    </span>
+                <?php endif; ?>
+            </h5>
         </div>
-        <div class="d-flex align-items-center gap-2 w-100 w-sm-auto justify-content-end">
-            <input type="text" id="filtroReclamos" class="form-control form-control-sm" placeholder="Buscar en esta página..." style="max-width: 220px;">
+        <div class="d-flex flex-wrap align-items-center gap-2 w-100 w-md-auto justify-content-start justify-content-md-end">
+            <!-- Selector de Orden / Invertir Tabla -->
+            <div class="btn-group btn-group-sm" role="group" aria-label="Orden de Reclamos">
+                <a href="?prec=<?= $pRec ?>&precl=1&orden_recl=antiguos#tabla-reclamos" 
+                   class="btn <?= $ordenRecl === 'antiguos' ? 'btn-primary' : 'btn-outline-secondary' ?> py-1 px-2.5" 
+                   title="Ver primero los que llevan más tiempo sin atender (Prioridad SLA)">
+                    <i class="bi bi-clock-history me-1"></i>Más antiguos
+                </a>
+                <a href="?prec=<?= $pRec ?>&precl=1&orden_recl=recientes#tabla-reclamos" 
+                   class="btn <?= $ordenRecl === 'recientes' ? 'btn-primary' : 'btn-outline-secondary' ?> py-1 px-2.5" 
+                   title="Invertir tabla: ver primero los que llegaron más recientemente">
+                    <i class="bi bi-sort-numeric-down me-1"></i>Más recientes
+                </a>
+            </div>
+
+            <input type="text" id="filtroReclamos" class="form-control form-control-sm" placeholder="Buscar en esta página..." style="max-width: 200px;">
             <span class="badge bg-light text-secondary border fw-normal py-1.5 px-2.5 text-nowrap">
                 <?= count($reclamos) ?> pendientes
             </span>
@@ -269,17 +292,17 @@
                 <nav aria-label="Paginación Reclamos">
                     <ul class="pagination pagination-sm mb-0 flex-wrap justify-content-center">
                         <li class="page-item <?= ($pRecl <= 1) ? 'disabled' : '' ?>">
-                            <a class="page-link" href="?prec=<?= $pRec ?>&precl=<?= $pRecl - 1 ?>#tabla-reclamos" <?= ($pRecl <= 1) ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
+                            <a class="page-link" href="?prec=<?= $pRec ?>&precl=<?= $pRecl - 1 ?>&orden_recl=<?= $ordenRecl ?>#tabla-reclamos" <?= ($pRecl <= 1) ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
                                 Anterior
                             </a>
                         </li>
                         <?php for ($i = 1; $i <= $totalPaginasRecl; $i++): ?>
                             <li class="page-item <?= ($i === $pRecl) ? 'active' : '' ?>">
-                                <a class="page-link" href="?prec=<?= $pRec ?>&precl=<?= $i ?>#tabla-reclamos"><?= $i ?></a>
+                                <a class="page-link" href="?prec=<?= $pRec ?>&precl=<?= $i ?>&orden_recl=<?= $ordenRecl ?>#tabla-reclamos"><?= $i ?></a>
                             </li>
                         <?php endfor; ?>
                         <li class="page-item <?= ($pRecl >= $totalPaginasRecl) ? 'disabled' : '' ?>">
-                            <a class="page-link" href="?prec=<?= $pRec ?>&precl=<?= $pRecl + 1 ?>#tabla-reclamos" <?= ($pRecl >= $totalPaginasRecl) ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
+                            <a class="page-link" href="?prec=<?= $pRec ?>&precl=<?= $pRecl + 1 ?>&orden_recl=<?= $ordenRecl ?>#tabla-reclamos" <?= ($pRecl >= $totalPaginasRecl) ? 'tabindex="-1" aria-disabled="true"' : '' ?>>
                                 Siguiente
                             </a>
                         </li>

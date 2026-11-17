@@ -10,6 +10,9 @@ skills/
 *.skill
 
 # Archivos temporales y editores
+scratch/
+test_*.php
+*.log
 *.swp
 *.swo
 *~

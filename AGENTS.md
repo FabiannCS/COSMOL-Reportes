@@ -87,7 +87,7 @@ cosmol-reportes/
 │       ├── dashboard/   # dashboard.php y partials/ (filtros, kpis, graficos, tablas, accesos)
 │       ├── operador/    # reconexiones, reclamos, detalles, historial y sin_especialidad
 │       ├── administrador/# trabajos, trabajos_no_concluidos, usuarios, historial y partials/
-│       ├── reportes/    # Reportes_chatbot.php, app_movil.php y partials/
+│       ├── reportes/    # reportes_chatbot.php, app_movil.php y partials/
 │       └── seguridad/   # roles.php, permisos.php
 ├── database/            # init.sql, migracion_app_movil.sql
 └── public/              # index.php, .htaccess, assets/ (css, js, vendor)

@@ -80,7 +80,7 @@ $isActive = function ($path) use ($currentUri) {
                 <li class="nav-item">
                     <a class="nav-link <?= $activeTrabajos ? 'active' : '' ?>" href="/administrador/trabajos" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Supervisión de Trabajos">
                         <i class="bi bi-clipboard-data"></i>
-                        <span style="color: #f8fafc;">Supervisión de Trabajos</span>
+                        <span style="color: #f8fafc;">Trabajos Pendientes</span>
                     </a>
                 </li>
 
@@ -94,7 +94,7 @@ $isActive = function ($path) use ($currentUri) {
                 <li class="nav-item">
                     <a class="nav-link <?= $activeHistorial ? 'active' : '' ?>" href="/administrador/historial" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Trabajos Concluidos">
                         <i class="bi bi-clock-history"></i>
-                        <span style="color: #f8fafc;">Trabajos Concluidos</span>
+                        <span style="color: #f8fafc;">Trabajos concluidos</span>
                     </a>
                 </li>
             <?php endif; ?>
@@ -114,7 +114,7 @@ $isActive = function ($path) use ($currentUri) {
             <li class="sidebar-section-title">Reportes</li>
 
             <li class="nav-item">
-                <a class="nav-link <?= ($currentUri === '/reportes/visualizar' || $currentUri === '/reportes/exportar') ? 'active' : '' ?>" href="/reportes/visualizar" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Consultas Chatbot">
+                <a class="nav-link <?= ($currentUri === '/reportes/visualizar' || $currentUri === '/reportes/chatbot' || $currentUri === '/reportes/exportar') ? 'active' : '' ?>" href="/reportes/visualizar" data-bs-toggle="tooltip" data-bs-placement="right" data-bs-title="Consultas Chatbot">
                     <i class="bi bi-chat-dots-fill"></i>
                     <span style="color: #f8fafc;">Consultas Chatbot</span>
                 </a>

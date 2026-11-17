@@ -83,8 +83,8 @@ A diferencia de sistemas comerciales genéricos de mesa de ayuda (Helpdesk) o ER
 
 - **Catálogo de Consultas Homologado:** 12 tipos de consulta documentados en `database/init.sql` y `database/migracion_app_movil.sql`.
 - **Esquema de Base de Datos Verificado:** Tablas `usuario`, `rol`, `permiso`, `rol_permiso`, `especialidad`, `consulta`, `tipo_consulta`, `trabajo_seguimiento`.
-- **Integración con Chatbot Documentada:** Archivo `Integracion_COSMOL_Reportes.md`.
-- **Hojas de Ruta y Planes de Ejecución:** Directorio `Docs/fabian/` con todas las fases completadas y verificadas.
+- **Integración con Chatbot Documentada:** Archivo `Docs/integracion_chatbot_whatsapp.md`.
+- **Hojas de Ruta y Planes de Ejecución:** Directorio `Docs/despliegue/` con guías de despliegue y desarrollo en producción.
 - **Activos UI Locales:** Archivos en `public/assets/vendor/` con Bootstrap 5.3 y Bootstrap Icons locales.
 
 ---
