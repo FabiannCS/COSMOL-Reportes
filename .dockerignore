@@ -5,6 +5,8 @@
 
 # Configuración local sensible
 .env
+.env.example
+.env.*
 
 # Archivos de asistencia IA
 .agents/
