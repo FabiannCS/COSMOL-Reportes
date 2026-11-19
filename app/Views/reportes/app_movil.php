@@ -25,16 +25,12 @@ $getTipoBadgeClass = function ($idTipo) {
     switch ((int)$idTipo) {
         // Tono Azul Primario: Transacciones operativas y gestiones directas
         case 1:  // Autenticación / Acceso
-        case 2:  // Consulta de Deuda
         case 5:  // Solicitud de Reconexión
-        case 12: // Pago: Código QR
             return 'bg-primary-subtle text-primary border-primary-subtle';
         
-        // Tono Azul Suave: Eventos informativos o consultas pasivas
-        case 3:  // Historial de Facturas
+        // Tono Azul Suave: Gestiones de facturación y pagos
         case 9:  // Descarga de Factura PDF
         case 10: // Pago: Multipago
-        case 11: // Pago: Pago al Paso
             return 'bg-info-subtle text-primary border-info-subtle';
             
         default:
@@ -44,13 +40,9 @@ $getTipoBadgeClass = function ($idTipo) {
 
 $tarjetasConfig = [
     1  => ['label' => 'Autenticación / Acceso',   'border' => '#0284c7'], // Azul COSMOL
-    2  => ['label' => 'Consulta de Deuda',        'border' => '#0284c7'], // Azul Primario
-    3  => ['label' => 'Historial de Facturas',    'border' => '#0ea5e9'], // Azul Suave
     5  => ['label' => 'Solicitud de Reconexión',  'border' => '#0284c7'], // Azul Primario
     9  => ['label' => 'Descarga de Factura',      'border' => '#0ea5e9'], // Azul Suave
-    10 => ['label' => 'Pago Multipago',           'border' => '#0ea5e9'], // Azul Suave
-    11 => ['label' => 'Pago al Paso',             'border' => '#0ea5e9'], // Azul Suave
-    12 => ['label' => 'Pago Código QR',           'border' => '#0284c7'], // Azul Primario
+    10 => ['label' => 'Pago Multipago',           'border' => '#0284c7'], // Azul COSMOL
 ];
 
 $getTipoBorderColor = function ($idTipo) use ($tarjetasConfig) {

@@ -194,10 +194,9 @@ class ReporteController extends Controller
         // 1. Capturar parámetros de filtrado desde GET
         $fechaInicio = isset($_GET['fecha_inicio']) && $_GET['fecha_inicio'] !== '' ? trim($_GET['fecha_inicio']) : null;
         $fechaFin    = isset($_GET['fecha_fin']) && $_GET['fecha_fin'] !== '' ? trim($_GET['fecha_fin']) : null;
-        $idTipo      = isset($_GET['id_tipo']) && $_GET['id_tipo'] !== '' ? (int)$_GET['id_tipo'] : null;
-        if ($idTipo === 4) {
-            $idTipo = null; // Reclamos no forman parte del módulo de reportes de App Móvil
-        }
+        $tiposPermitidosApp = [1, 5, 9, 10];
+        $idTipoRaw   = isset($_GET['id_tipo']) && $_GET['id_tipo'] !== '' ? (int)$_GET['id_tipo'] : null;
+        $idTipo      = ($idTipoRaw !== null && in_array($idTipoRaw, $tiposPermitidosApp, true)) ? $idTipoRaw : null;
         $buscar      = isset($_GET['buscar']) && $_GET['buscar'] !== '' ? trim($_GET['buscar']) : null;
 
         $filtros = [
@@ -276,10 +275,9 @@ class ReporteController extends Controller
 
         $fechaInicio = isset($_GET['fecha_inicio']) && $_GET['fecha_inicio'] !== '' ? trim($_GET['fecha_inicio']) : null;
         $fechaFin    = isset($_GET['fecha_fin']) && $_GET['fecha_fin'] !== '' ? trim($_GET['fecha_fin']) : null;
-        $idTipo      = isset($_GET['id_tipo']) && $_GET['id_tipo'] !== '' ? (int)$_GET['id_tipo'] : null;
-        if ($idTipo === 4) {
-            $idTipo = null; // Reclamos no forman parte del módulo de reportes de App Móvil
-        }
+        $tiposPermitidosApp = [1, 5, 9, 10];
+        $idTipoRaw   = isset($_GET['id_tipo']) && $_GET['id_tipo'] !== '' ? (int)$_GET['id_tipo'] : null;
+        $idTipo      = ($idTipoRaw !== null && in_array($idTipoRaw, $tiposPermitidosApp, true)) ? $idTipoRaw : null;
         $buscar      = isset($_GET['buscar']) && $_GET['buscar'] !== '' ? trim($_GET['buscar']) : null;
 
         $filtros = [
