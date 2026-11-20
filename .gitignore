@@ -1,5 +1,22 @@
 .env
+.env.example
+.env.*
 /vendor/
 .DS_Store
 Thumbs.db
+
+# Configuración y skills de agentes IA
 .agents/
+.skills/
+skills/
+*.skill
+
+# Archivos temporales y editores
+scratch/
+test_*.php
+*.log
+*.swp
+*.swo
+*~
+.idea/
+.vscode/

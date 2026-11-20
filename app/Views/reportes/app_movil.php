@@ -20,25 +20,19 @@
 $totalesPorTipo = isset($totalesPorTipo) ? $totalesPorTipo : [];
 $vista          = isset($vista) ? $vista : 'socios';
 
-// Asignación de estilos semánticos limpios por tipo de evento
+// Asignación de estilos semánticos limpios por tipo de evento (Sobriedad institucional en tonos de azul)
 $getTipoBadgeClass = function ($idTipo) {
     switch ((int)$idTipo) {
-        case 1: // Autenticación / Acceso
+        // Tono Azul Primario: Transacciones operativas y gestiones directas
+        case 1:  // Autenticación / Acceso
+        case 5:  // Solicitud de Reconexión
             return 'bg-primary-subtle text-primary border-primary-subtle';
-        case 2: // Consulta de Deuda
-            return 'bg-warning-subtle text-dark border-warning-subtle';
-        case 3: // Historial de Facturas
-            return 'bg-info-subtle text-info-emphasis border-info-subtle';
-        case 5: // Solicitud de Reconexión
-            return 'bg-warning-subtle text-warning-emphasis border-warning-subtle';
-        case 9: // Descarga de Factura PDF
-            return 'bg-success-subtle text-success border-success-subtle';
+        
+        // Tono Azul Suave: Gestiones de facturación y pagos
+        case 9:  // Descarga de Factura PDF
         case 10: // Pago: Multipago
-            return 'bg-secondary-subtle text-secondary border-secondary-subtle';
-        case 11: // Pago: Pago al Paso
-            return 'bg-warning-subtle text-dark border-warning-subtle';
-        case 12: // Pago: Código QR
             return 'bg-info-subtle text-primary border-info-subtle';
+            
         default:
             return 'bg-light text-secondary border-secondary-subtle';
     }
@@ -46,23 +40,16 @@ $getTipoBadgeClass = function ($idTipo) {
 
 $tarjetasConfig = [
     1  => ['label' => 'Autenticación / Acceso',   'border' => '#0284c7'], // Azul COSMOL
-    5  => ['label' => 'Solicitud de Reconexión', 'border' => '#ea580c'], // Naranja cálido
-    9  => ['label' => 'Descarga de Factura',      'border' => '#059669'], // Verde Esmeralda
-    10 => ['label' => 'Pago Multipago',            'border' => '#6366f1'], // Índigo
-    12 => ['label' => 'Pago Código QR',            'border' => '#8b5cf6'], // Violeta
+    5  => ['label' => 'Solicitud de Reconexión',  'border' => '#0284c7'], // Azul Primario
+    9  => ['label' => 'Descarga de Factura',      'border' => '#0ea5e9'], // Azul Suave
+    10 => ['label' => 'Pago Multipago',           'border' => '#0284c7'], // Azul COSMOL
 ];
 
 $getTipoBorderColor = function ($idTipo) use ($tarjetasConfig) {
     if (isset($tarjetasConfig[(int)$idTipo])) {
         return $tarjetasConfig[(int)$idTipo]['border'];
     }
-    switch ((int)$idTipo) {
-        case 2:  return '#f59e0b'; // Ámbar
-        case 3:  return '#0ea5e9'; // Cian
-        case 5:  return '#ea580c'; // Naranja
-        case 11: return '#d97706'; // Naranja
-        default: return '#64748b'; // Pizarra
-    }
+    return '#0ea5e9';
 };
 
 $queryParams = [];
@@ -104,29 +91,16 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
     <!-- Encabezado de Página -->
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center mb-4 gap-2">
         <div>
-            <h1 class="h3 fw-bold mb-1 text-dark">Auditoría y Consultas App Móvil</h1>
-            <p class="text-secondary small mb-0">Control de autenticaciones, consultas de estado de cuenta, descargas de facturas y pasarelas de pago.</p>
-        </div>
-        <div>
-            <?php if (hasPermission('reportes.exportar')): ?>
-                <a href="<?= htmlspecialchars($exportUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline-success btn-sm py-1 px-3 shadow-sm" style="font-size: 0.78rem; font-weight: 500;">
-                    Exportar a CSV (<?= $vista === 'socios' ? 'Socios' : 'Eventos' ?>)
-                </a>
-            <?php else: ?>
-                <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-3 shadow-sm disabled" disabled title="No posee permiso para exportar reportes" style="font-size: 0.78rem; font-weight: 500;">
-                    Exportar a CSV
-                </button>
-            <?php endif; ?>
+            <h1 class="h3 fw-bold mb-1 text-dark">Consultas de la App Móvil</h1>
         </div>
     </div>
 
     <!-- Tarjetas de Auditoría por Tipo de Consulta (KPIs Clicables para Filtrado Rápido) -->
     <?php if (!empty($totalesPorTipo)): ?>
-        <div class="row g-2 g-md-3 row-cols-2 row-cols-sm-3 row-cols-xl-5 mb-4">
+        <div class="row g-2 g-md-3 row-cols-2 row-cols-sm-2 row-cols-md-4 mb-4">
             <?php foreach ($totalesPorTipo as $tipoStat): ?>
                 <?php
                 $idTipoStat = (int)$tipoStat['id_tipo'];
-                // Conservar únicamente las 5 tarjetas prioritarias configuradas
                 if (!isset($tarjetasConfig[$idTipoStat])) {
                     continue;
                 }
@@ -202,9 +176,9 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
                     <label for="id_tipo" class="form-label text-secondary small fw-semibold text-uppercase mb-1" style="font-size: 0.68rem; letter-spacing: 0.05em;">Tipo de Evento</label>
                     <select class="form-select form-select-sm" id="id_tipo" name="id_tipo">
                         <option value="">Todos los eventos de la App</option>
-                        <?php foreach ($tiposConsulta as $tipo): ?>
-                            <option value="<?= (int)$tipo['id_tipo'] ?>" <?= (!empty($filtros['id_tipo']) && (int)$filtros['id_tipo'] === (int)$tipo['id_tipo']) ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($tipo['nombre'], ENT_QUOTES, 'UTF-8') ?>
+                        <?php foreach ($tarjetasConfig as $idTipo => $cfg): ?>
+                            <option value="<?= (int)$idTipo ?>" <?= (!empty($filtros['id_tipo']) && (int)$filtros['id_tipo'] === (int)$idTipo) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($cfg['label'], ENT_QUOTES, 'UTF-8') ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -288,8 +262,7 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
                             <?php if (empty($socios)): ?>
                                 <tr>
                                     <td colspan="7" class="text-center py-5 text-secondary">
-                                        <p class="mb-1 fw-semibold text-dark">No se encontraron usuarios</p>
-                                        <p class="small text-muted mb-0">No existen registros que coincidan con los criterios de búsqueda aplicados.</p>
+                                        <p class="mb-1 fw-semibold text-dark">No se encontraron registros</p>
                                     </td>
                                 </tr>
                             <?php else: ?>
@@ -298,8 +271,53 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
                                     $numUsuario = $desde + $idx;
                                     $sKey = $s['socio_key'];
                                     $misAcciones = isset($accionesPorSocio[$sKey]) ? $accionesPorSocio[$sKey] : [];
+                                    $totalAcciones = count($misAcciones);
                                     $collapseId = 'collapse-app-socio-' . $idx;
                                     $codSocio = !empty($s['codigo_socio']) ? htmlspecialchars($s['codigo_socio'], ENT_QUOTES, 'UTF-8') : 'S/C';
+                                    $terminoBusqueda = !empty($s['codigo_socio']) ? $s['codigo_socio'] : (!empty($s['telefono']) ? $s['telefono'] : '');
+
+                                    // 1. Resumen agrupado por Tipo de Evento
+                                    $conteoPorTipo = [];
+                                    foreach ($misAcciones as $acc) {
+                                        $tId = isset($acc['id_tipo']) ? (int)$acc['id_tipo'] : 0;
+                                        $tNom = !empty($acc['tipo']) ? $acc['tipo'] : 'Consulta';
+                                        if (!isset($conteoPorTipo[$tId])) {
+                                            $conteoPorTipo[$tId] = [
+                                                'id_tipo' => $tId,
+                                                'nombre'  => $tNom,
+                                                'total'   => 0
+                                            ];
+                                        }
+                                        $conteoPorTipo[$tId]['total']++;
+                                    }
+                                    uasort($conteoPorTipo, function($a, $b) {
+                                        return $b['total'] - $a['total'];
+                                    });
+
+                                    // 2. Auditoría de Teléfonos Consultantes
+                                    $telefonosConsultantes = [];
+                                    foreach ($misAcciones as $acc) {
+                                        $tel = !empty($acc['telefono']) ? trim($acc['telefono']) : 'Sin teléfono';
+                                        if (!isset($telefonosConsultantes[$tel])) {
+                                            $telefonosConsultantes[$tel] = [
+                                                'telefono'     => $tel,
+                                                'total'        => 0,
+                                                'ultima_fecha' => isset($acc['fecha_consulta']) ? $acc['fecha_consulta'] : '',
+                                                'ultima_hora'  => isset($acc['hora_consulta']) ? $acc['hora_consulta'] : '',
+                                            ];
+                                        }
+                                        $telefonosConsultantes[$tel]['total']++;
+                                    }
+                                    uasort($telefonosConsultantes, function($a, $b) {
+                                        return $b['total'] - $a['total'];
+                                    });
+
+                                    $totalTelefonos = count($telefonosConsultantes);
+                                    $primerTelefono = !empty($telefonosConsultantes) ? reset($telefonosConsultantes) : null;
+
+                                    // 3. Límite visual de eventos recientes (10)
+                                    $limiteEventos = 10;
+                                    $accionesAMostrar = array_slice($misAcciones, 0, $limiteEventos);
                                     ?>
                                     <tr class="align-middle">
                                         <td class="ps-3 ps-sm-4 text-center text-muted font-monospace small">
@@ -316,7 +334,16 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
                                             </div>
                                         </td>
                                         <td class="font-monospace small text-secondary">
-                                            <?= !empty($s['telefono']) ? htmlspecialchars($s['telefono'], ENT_QUOTES, 'UTF-8') : '—' ?>
+                                            <?php if ($primerTelefono && $primerTelefono['telefono'] !== 'Sin teléfono'): ?>
+                                                <span><?= htmlspecialchars($primerTelefono['telefono'], ENT_QUOTES, 'UTF-8') ?></span>
+                                                <?php if ($totalTelefonos > 1): ?>
+                                                    <span class="badge bg-light text-secondary border fw-normal ms-1" style="font-size: 0.65rem;" title="Consultado desde <?= $totalTelefonos ?> números diferentes">
+                                                        +<?= $totalTelefonos - 1 ?> <?= ($totalTelefonos - 1 === 1) ? 'número' : 'números' ?>
+                                                    </span>
+                                                <?php endif; ?>
+                                            <?php else: ?>
+                                                <?= !empty($s['telefono']) ? htmlspecialchars($s['telefono'], ENT_QUOTES, 'UTF-8') : '—' ?>
+                                            <?php endif; ?>
                                         </td>
                                         <td class="text-center">
                                             <span class="badge bg-light text-dark border font-monospace px-2.5 py-1">
@@ -345,15 +372,62 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
                                             <div class="collapse" id="<?= $collapseId ?>">
                                                 <div class="p-3 bg-light border-top border-bottom" style="border-color: #e2e8f0;">
                                                     <div class="card border rounded-3 shadow-sm bg-white" style="border-color: #cbd5e1;">
-                                                        <div class="card-header bg-white py-2 px-3 d-flex justify-content-between align-items-center border-bottom" style="border-color: #e2e8f0;">
+                                                        <!-- Cabecera del Panel Colapsable -->
+                                                        <div class="card-header bg-white py-2 px-3 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 border-bottom" style="border-color: #e2e8f0;">
                                                             <div class="text-dark small fw-semibold">
                                                                 Actividad de <?= htmlspecialchars(!empty($s['nombres']) ? $s['nombres'] : 'Titular', ENT_QUOTES, 'UTF-8') ?> (Cód. <?= $codSocio ?>)
                                                             </div>
                                                             <span class="badge bg-light text-secondary border fw-normal">
-                                                                <?= count($misAcciones) ?> <?= count($misAcciones) === 1 ? 'registro' : 'registros' ?>
+                                                                <?= $totalAcciones > $limiteEventos ? 'Últimos ' . count($accionesAMostrar) . ' de ' . $totalAcciones . ' registros' : $totalAcciones . ' ' . ($totalAcciones === 1 ? 'registro' : 'registros') ?>
                                                             </span>
                                                         </div>
+
                                                         <div class="card-body p-0">
+                                                            <!-- Bloque 1: Resumen de Frecuencia por Tipo de Evento -->
+                                                            <?php if (!empty($conteoPorTipo)): ?>
+                                                                <div class="p-3 border-bottom" style="background-color: #f8fafc; border-color: #e2e8f0;">
+                                                                    <div class="text-secondary small fw-semibold text-uppercase mb-2" style="font-size: 0.68rem; letter-spacing: 0.04em;">
+                                                                        Frecuencia de Eventos (App Móvil)
+                                                                    </div>
+                                                                    <div class="d-flex flex-wrap gap-2">
+                                                                        <?php foreach ($conteoPorTipo as $tInfo): ?>
+                                                                            <?php $badgeClass = $getTipoBadgeClass($tInfo['id_tipo']); ?>
+                                                                            <span class="badge border py-1.5 px-2.5 d-inline-flex align-items-center gap-1.5 <?= $badgeClass ?>" style="font-size: 0.74rem; font-weight: 500;">
+                                                                                <span><?= htmlspecialchars($tInfo['nombre'], ENT_QUOTES, 'UTF-8') ?></span>
+                                                                                <span class="badge bg-white text-dark border font-monospace ms-1" style="font-size: 0.70rem; padding: 2px 5px;">
+                                                                                    <?= $tInfo['total'] ?>
+                                                                                </span>
+                                                                            </span>
+                                                                        <?php endforeach; ?>
+                                                                    </div>
+                                                                </div>
+                                                            <?php endif; ?>
+
+                                                            <!-- Bloque 2: Auditoría de Teléfonos Consultantes -->
+                                                            <?php if (!empty($telefonosConsultantes)): ?>
+                                                                <div class="p-3 border-bottom bg-white" style="border-color: #e2e8f0;">
+                                                                    <div class="text-secondary small fw-semibold text-uppercase mb-2" style="font-size: 0.68rem; letter-spacing: 0.04em;">
+                                                                        <i class="bi bi-phone me-1 text-primary"></i>Números de Acceso (<?= $totalTelefonos ?>)
+                                                                    </div>
+                                                                    <div class="d-flex flex-wrap gap-2">
+                                                                        <?php foreach ($telefonosConsultantes as $telInfo): ?>
+                                                                            <div class="border rounded-2 py-1 px-2.5 bg-light d-inline-flex align-items-center gap-2" style="border-color: #cbd5e1 !important;">
+                                                                                <i class="bi bi-phone text-primary" style="font-size: 0.85rem;"></i>
+                                                                                <div>
+                                                                                    <span class="font-monospace fw-semibold text-dark small" style="font-size: 0.76rem;">
+                                                                                        <?= htmlspecialchars($telInfo['telefono'], ENT_QUOTES, 'UTF-8') ?>
+                                                                                    </span>
+                                                                                    <span class="text-muted ms-1 small" style="font-size: 0.72rem;">
+                                                                                        (<?= $telInfo['total'] ?> <?= $telInfo['total'] === 1 ? 'evento' : 'eventos' ?> &bull; Último: <?= htmlspecialchars($telInfo['ultima_fecha'], ENT_QUOTES, 'UTF-8') ?> <?= htmlspecialchars($telInfo['ultima_hora'], ENT_QUOTES, 'UTF-8') ?>)
+                                                                                    </span>
+                                                                                </div>
+                                                                            </div>
+                                                                        <?php endforeach; ?>
+                                                                    </div>
+                                                                </div>
+                                                            <?php endif; ?>
+
+                                                            <!-- Bloque 3: Tabla de Últimos 10 Eventos Detallados -->
                                                             <div class="table-responsive">
                                                                 <table class="table table-sm table-hover mb-0 align-middle">
                                                                     <thead style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
@@ -365,27 +439,31 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody>
-                                                                        <?php if (empty($misAcciones)): ?>
+                                                                        <?php if (empty($accionesAMostrar)): ?>
                                                                             <tr>
                                                                                 <td colspan="4" class="text-center py-3 text-muted small">
                                                                                     No hay eventos adicionales para este socio en el filtro actual.
                                                                                 </td>
                                                                             </tr>
                                                                         <?php else: ?>
-                                                                            <?php foreach ($misAcciones as $accIdx => $acc): ?>
-                                                                                <?php $badgeClass = $getTipoBadgeClass($acc['id_tipo'] ?? 0); ?>
+                                                                            <?php foreach ($accionesAMostrar as $accIdx => $acc): ?>
+                                                                                <?php 
+                                                                                $idTipoAcc = isset($acc['id_tipo']) ? (int)$acc['id_tipo'] : 0;
+                                                                                $badgeClass = $getTipoBadgeClass($idTipoAcc); 
+                                                                                $tipoAccNombre = isset($acc['tipo']) ? $acc['tipo'] : 'Consulta';
+                                                                                ?>
                                                                                 <tr>
                                                                                     <td class="ps-3 py-2 text-muted font-monospace small"><?= $accIdx + 1 ?></td>
                                                                                     <td class="py-2">
                                                                                         <span class="badge border fw-normal py-1 px-2 <?= $badgeClass ?>">
-                                                                                            <?= htmlspecialchars($acc['tipo'] ?? 'Consulta', ENT_QUOTES, 'UTF-8') ?>
+                                                                                            <?= htmlspecialchars($tipoAccNombre, ENT_QUOTES, 'UTF-8') ?>
                                                                                         </span>
                                                                                     </td>
                                                                                     <td class="py-2 font-monospace small text-secondary">
                                                                                         <?= !empty($acc['telefono']) ? htmlspecialchars($acc['telefono'], ENT_QUOTES, 'UTF-8') : '—' ?>
                                                                                     </td>
                                                                                     <td class="pe-3 py-2 text-end text-muted font-monospace small">
-                                                                                        <?= htmlspecialchars($acc['fecha_consulta'], ENT_QUOTES, 'UTF-8') ?> <?= htmlspecialchars($acc['hora_consulta'], ENT_QUOTES, 'UTF-8') ?>
+                                                                                        <?= htmlspecialchars(isset($acc['fecha_consulta']) ? $acc['fecha_consulta'] : '', ENT_QUOTES, 'UTF-8') ?> <?= htmlspecialchars(isset($acc['hora_consulta']) ? $acc['hora_consulta'] : '', ENT_QUOTES, 'UTF-8') ?>
                                                                                     </td>
                                                                                 </tr>
                                                                             <?php endforeach; ?>
@@ -394,6 +472,20 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
                                                                 </table>
                                                             </div>
                                                         </div>
+
+                                                        <!-- Bloque 4: Footer con enlace al historial completo si supera 10 eventos -->
+                                                        <?php if ($totalAcciones > $limiteEventos): ?>
+                                                            <div class="card-footer bg-light py-2 px-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 border-top" style="border-color: #e2e8f0;">
+                                                                <div class="text-muted small">
+                                                                    <i class="bi bi-info-circle me-1"></i>Mostrando los <?= count($accionesAMostrar) ?> eventos más recientes de <?= $totalAcciones ?> registrados.
+                                                                </div>
+                                                                <?php if (!empty($terminoBusqueda)): ?>
+                                                                    <a href="/reportes/app-movil?vista=acciones&buscar=<?= urlencode($terminoBusqueda) ?>" class="btn btn-sm btn-outline-secondary py-0.5 px-2.5 text-nowrap" style="font-size: 0.75rem;">
+                                                                        Ver historial completo (<?= $totalAcciones ?>) &rarr;
+                                                                    </a>
+                                                                <?php endif; ?>
+                                                            </div>
+                                                        <?php endif; ?>
                                                     </div>
                                                 </div>
                                             </div>
@@ -409,8 +501,7 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
                 <div class="d-block d-md-none p-3" id="listaMobileSocios">
                     <?php if (empty($socios)): ?>
                         <div class="text-center py-4 text-secondary">
-                            <p class="mb-1 fw-semibold text-dark">No se encontraron usuarios</p>
-                            <p class="small text-muted mb-0">No existen registros que coincidan con los criterios aplicados.</p>
+                            <p class="mb-1 fw-semibold text-dark">No se encontraron registros</p>
                         </div>
                     <?php else: ?>
                         <?php foreach ($socios as $idx => $s): ?>
@@ -418,8 +509,53 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
                             $numUsuario = $desde + $idx;
                             $sKey = $s['socio_key'];
                             $misAcciones = isset($accionesPorSocio[$sKey]) ? $accionesPorSocio[$sKey] : [];
+                            $totalAcciones = count($misAcciones);
                             $collapseId = 'collapse-mobile-socio-' . $idx;
                             $codSocio = !empty($s['codigo_socio']) ? htmlspecialchars($s['codigo_socio'], ENT_QUOTES, 'UTF-8') : 'S/C';
+                            $terminoBusqueda = !empty($s['codigo_socio']) ? $s['codigo_socio'] : (!empty($s['telefono']) ? $s['telefono'] : '');
+
+                            // 1. Resumen por Tipo de Evento
+                            $conteoPorTipo = [];
+                            foreach ($misAcciones as $acc) {
+                                $tId = isset($acc['id_tipo']) ? (int)$acc['id_tipo'] : 0;
+                                $tNom = !empty($acc['tipo']) ? $acc['tipo'] : 'Consulta';
+                                if (!isset($conteoPorTipo[$tId])) {
+                                    $conteoPorTipo[$tId] = [
+                                        'id_tipo' => $tId,
+                                        'nombre'  => $tNom,
+                                        'total'   => 0
+                                    ];
+                                }
+                                $conteoPorTipo[$tId]['total']++;
+                            }
+                            uasort($conteoPorTipo, function($a, $b) {
+                                return $b['total'] - $a['total'];
+                            });
+
+                            // 2. Teléfonos Consultantes
+                            $telefonosConsultantes = [];
+                            foreach ($misAcciones as $acc) {
+                                $tel = !empty($acc['telefono']) ? trim($acc['telefono']) : 'Sin teléfono';
+                                if (!isset($telefonosConsultantes[$tel])) {
+                                    $telefonosConsultantes[$tel] = [
+                                        'telefono'     => $tel,
+                                        'total'        => 0,
+                                        'ultima_fecha' => isset($acc['fecha_consulta']) ? $acc['fecha_consulta'] : '',
+                                        'ultima_hora'  => isset($acc['hora_consulta']) ? $acc['hora_consulta'] : '',
+                                    ];
+                                }
+                                $telefonosConsultantes[$tel]['total']++;
+                            }
+                            uasort($telefonosConsultantes, function($a, $b) {
+                                return $b['total'] - $a['total'];
+                            });
+
+                            $totalTelefonos = count($telefonosConsultantes);
+                            $primerTelefono = !empty($telefonosConsultantes) ? reset($telefonosConsultantes) : null;
+
+                            // 3. Límite visual de eventos recientes (10)
+                            $limiteEventos = 10;
+                            $accionesAMostrar = array_slice($misAcciones, 0, $limiteEventos);
                             ?>
                             <div class="card border rounded-3 p-3 mb-2.5 shadow-sm" style="border-color: #e2e8f0;">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
@@ -430,7 +566,20 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
                                 </div>
                                 <div class="fw-semibold text-dark fs-6"><?= htmlspecialchars(!empty($s['nombres']) ? $s['nombres'] : 'Sin nombre registrado', ENT_QUOTES, 'UTF-8') ?></div>
                                 <div class="d-flex justify-content-between align-items-center small text-secondary mt-1">
-                                    <span>Tel: <?= !empty($s['telefono']) ? htmlspecialchars($s['telefono'], ENT_QUOTES, 'UTF-8') : '—' ?></span>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <?php if ($primerTelefono && $primerTelefono['telefono'] !== 'Sin teléfono'): ?>
+                                            <span class="font-monospace text-secondary" style="font-size: 0.74rem;">
+                                                <i class="bi bi-phone text-primary me-0.5"></i><?= htmlspecialchars($primerTelefono['telefono'], ENT_QUOTES, 'UTF-8') ?>
+                                            </span>
+                                            <?php if ($totalTelefonos > 1): ?>
+                                                <span class="badge bg-light text-secondary border fw-normal" style="font-size: 0.65rem;">
+                                                    +<?= $totalTelefonos - 1 ?>
+                                                </span>
+                                            <?php endif; ?>
+                                        <?php else: ?>
+                                            <span>Tel: <?= !empty($s['telefono']) ? htmlspecialchars($s['telefono'], ENT_QUOTES, 'UTF-8') : '—' ?></span>
+                                        <?php endif; ?>
+                                    </div>
                                     <span class="text-muted font-monospace" style="font-size: 0.74rem;">Último: <?= htmlspecialchars($s['ultima_fecha'], ENT_QUOTES, 'UTF-8') ?></span>
                                 </div>
 
@@ -445,21 +594,84 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
                                     </button>
 
                                     <div class="collapse mt-2" id="<?= $collapseId ?>">
-                                        <div class="border rounded-2 p-2 bg-light">
-                                            <?php if (empty($misAcciones)): ?>
+                                        <div class="border rounded-2 p-2.5 bg-light">
+                                            <!-- Resumen por Tipo de Evento (Mobile) -->
+                                            <?php if (!empty($conteoPorTipo)): ?>
+                                                <div class="mb-2.5 pb-2 border-bottom" style="border-color: #e2e8f0;">
+                                                    <div class="text-secondary small fw-semibold text-uppercase mb-1.5" style="font-size: 0.65rem; letter-spacing: 0.04em;">
+                                                        Frecuencia de Eventos
+                                                    </div>
+                                                    <div class="d-flex flex-wrap gap-1.5">
+                                                        <?php foreach ($conteoPorTipo as $tInfo): ?>
+                                                            <?php $badgeClass = $getTipoBadgeClass($tInfo['id_tipo']); ?>
+                                                            <span class="badge border py-1 px-2 d-inline-flex align-items-center gap-1 <?= $badgeClass ?>" style="font-size: 0.70rem;">
+                                                                <span><?= htmlspecialchars($tInfo['nombre'], ENT_QUOTES, 'UTF-8') ?></span>
+                                                                <span class="badge bg-white text-dark border font-monospace ms-0.5" style="font-size: 0.68rem; padding: 1px 4px;">
+                                                                    <?= $tInfo['total'] ?>
+                                                                </span>
+                                                            </span>
+                                                        <?php endforeach; ?>
+                                                    </div>
+                                                </div>
+                                            <?php endif; ?>
+
+                                            <!-- Desglose de Teléfonos (Mobile) -->
+                                            <?php if (!empty($telefonosConsultantes)): ?>
+                                                <div class="mb-2.5 pb-2 border-bottom" style="border-color: #e2e8f0;">
+                                                    <div class="text-secondary small fw-semibold text-uppercase mb-1.5" style="font-size: 0.65rem; letter-spacing: 0.04em;">
+                                                        Números de Acceso (<?= $totalTelefonos ?>)
+                                                    </div>
+                                                    <div class="d-flex flex-column gap-1">
+                                                        <?php foreach ($telefonosConsultantes as $telInfo): ?>
+                                                            <div class="d-flex justify-content-between align-items-center py-1 px-2 rounded bg-white border" style="font-size: 0.72rem; border-color: #e2e8f0 !important;">
+                                                                <span class="font-monospace text-dark fw-semibold">
+                                                                    <i class="bi bi-phone text-primary me-1"></i><?= htmlspecialchars($telInfo['telefono'], ENT_QUOTES, 'UTF-8') ?>
+                                                                </span>
+                                                                <span class="text-muted">
+                                                                    <?= $telInfo['total'] ?> <?= $telInfo['total'] === 1 ? 'evento' : 'eventos' ?>
+                                                                </span>
+                                                            </div>
+                                                        <?php endforeach; ?>
+                                                    </div>
+                                                </div>
+                                            <?php endif; ?>
+
+                                            <!-- Lista de Eventos Recientes (Mobile) -->
+                                            <div class="text-secondary small fw-semibold text-uppercase mb-1.5" style="font-size: 0.65rem; letter-spacing: 0.04em;">
+                                                Eventos Recientes
+                                            </div>
+                                            <?php if (empty($accionesAMostrar)): ?>
                                                 <div class="text-center text-muted small py-2">Sin actividad adicional</div>
                                             <?php else: ?>
-                                                <?php foreach ($misAcciones as $acc): ?>
-                                                    <?php $badgeClass = $getTipoBadgeClass($acc['id_tipo'] ?? 0); ?>
+                                                <?php foreach ($accionesAMostrar as $acc): ?>
+                                                    <?php 
+                                                    $idTipoAcc = isset($acc['id_tipo']) ? (int)$acc['id_tipo'] : 0;
+                                                    $badgeClass = $getTipoBadgeClass($idTipoAcc); 
+                                                    $tipoAccNombre = isset($acc['tipo']) ? $acc['tipo'] : 'Consulta';
+                                                    ?>
                                                     <div class="d-flex justify-content-between align-items-center py-1.5 border-bottom" style="border-color: #e2e8f0;">
                                                         <span class="badge border fw-normal <?= $badgeClass ?>" style="font-size: 0.7rem;">
-                                                            <?= htmlspecialchars($acc['tipo'] ?? 'Consulta', ENT_QUOTES, 'UTF-8') ?>
+                                                            <?= htmlspecialchars($tipoAccNombre, ENT_QUOTES, 'UTF-8') ?>
                                                         </span>
-                                                        <span class="font-monospace text-muted" style="font-size: 0.72rem;">
-                                                            <?= htmlspecialchars($acc['fecha_consulta'], ENT_QUOTES, 'UTF-8') ?>
-                                                        </span>
+                                                        <div class="text-end font-monospace text-muted" style="font-size: 0.72rem;">
+                                                            <div><?= htmlspecialchars(isset($acc['fecha_consulta']) ? $acc['fecha_consulta'] : '', ENT_QUOTES, 'UTF-8') ?></div>
+                                                            <div style="font-size: 0.68rem;"><?= !empty($acc['telefono']) ? htmlspecialchars($acc['telefono'], ENT_QUOTES, 'UTF-8') : '' ?></div>
+                                                        </div>
                                                     </div>
                                                 <?php endforeach; ?>
+
+                                                <?php if ($totalAcciones > $limiteEventos): ?>
+                                                    <div class="pt-2 text-center">
+                                                        <div class="text-muted mb-1" style="font-size: 0.72rem;">
+                                                            Mostrando los <?= count($accionesAMostrar) ?> más recientes de <?= $totalAcciones ?> eventos.
+                                                        </div>
+                                                        <?php if (!empty($terminoBusqueda)): ?>
+                                                            <a href="/reportes/app-movil?vista=acciones&buscar=<?= urlencode($terminoBusqueda) ?>" class="btn btn-sm btn-outline-secondary w-100 py-1" style="font-size: 0.74rem;">
+                                                                Ver historial completo (<?= $totalAcciones ?>) &rarr;
+                                                            </a>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                <?php endif; ?>
                                             <?php endif; ?>
                                         </div>
                                     </div>
@@ -489,8 +701,7 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
                             <?php if (empty($consultas)): ?>
                                 <tr>
                                     <td colspan="6" class="text-center py-5 text-secondary">
-                                        <p class="mb-1 fw-semibold text-dark">No se encontraron movimientos registrados para la App Móvil</p>
-                                        <p class="small text-muted mb-0">Pruebe modificando los filtros de fecha o búsqueda.</p>
+                                        <p class="mb-1 fw-semibold text-dark">No se encontraron registros</p>
                                     </td>
                                 </tr>
                             <?php else: ?>
@@ -528,8 +739,7 @@ $hayFiltrosActivos = (!empty($filtros['fecha_inicio']) || !empty($filtros['fecha
                 <div class="d-block d-md-none p-3" id="listaMobileEventos">
                     <?php if (empty($consultas)): ?>
                         <div class="text-center py-4 text-secondary">
-                            <p class="mb-1 fw-semibold text-dark">No se encontraron movimientos</p>
-                            <p class="small text-muted mb-0">No hay registros con los filtros actuales.</p>
+                            <p class="mb-1 fw-semibold text-dark">No se encontraron registros</p>
                         </div>
                     <?php else: ?>
                         <?php foreach ($consultas as $row): ?>

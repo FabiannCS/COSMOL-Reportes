@@ -1,0 +1,26 @@
+# Control de versiones
+.git/
+.gitignore
+.dockerignore
+
+# Configuración local sensible
+.env
+.env.example
+.env.*
+
+# Archivos de asistencia IA
+.agents/
+.skills/
+skills/
+*.skill
+
+# Documentación del proyecto (no requerida en runtime del servidor web)
+Docs/
+*.md
+
+# Archivos temporales, pruebas y scratch
+scratch/
+test_*.php
+*.log
+.phpunit.cache
+coverage/

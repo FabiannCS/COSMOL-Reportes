@@ -1,7 +1,7 @@
 # Hoja de Ruta — Proyecto COSMOL Reportes
 
 > Flujo completo de desarrollo, desde los cimientos hasta el sistema terminado.  
-> Cada fase tendrá su propio **plan de implementación** en [`Docs/fabian/`](file:///c:/Proyectos/Cosmol_reportes/Docs/fabian).
+> Los planes y especificaciones de despliegue se ubican en [`Docs/`](file:///c:/Proyectos/Cosmol_reportes/Docs).
 
 ---
 
@@ -24,7 +24,7 @@ El desarrollo se divide en **2 etapas** con **8 fases** en total:
 
 ## Etapa A — Cimientos Técnicos (Fases 1–4) ✅
 
-> **Estado:** ✅ **Completada y Realizada** (Implementada en código y documentada en [`Docs/fabian/realizado/implementacion_inicial.md`](file:///c:/Proyectos/Cosmol_reportes/Docs/fabian/realizado/implementacion_inicial.md)).
+> **Estado:** ✅ **Completada y Realizada** (Implementada en código y verificada).
 
 | Fase | Plan de Implementación | Qué entrega | Estado |
 |---|---|---|---|
@@ -51,8 +51,7 @@ El desarrollo se divide en **2 etapas** con **8 fases** en total:
 | Gestionar Rol (CRUD) | `RolController` | `seguridad/roles.php` | `Rol.php` |
 | Asignar Permiso | `RolController` | `seguridad/permisos.php` | `Permiso.php` |
 
-**Entregable:** El administrador puede crear, editar, cambiar estado de usuarios y gestionar roles/permisos desde el sistema.  
-**Archivo de Resumen:** [`Docs/fabian/realizado/fase_5_seguridad_completado.md`](file:///c:/Proyectos/Cosmol_reportes/Docs/fabian/realizado/fase_5_seguridad_completado.md) *(✅ Realizado y validado)*
+**Entregable:** El administrador puede crear, editar, cambiar estado de usuarios y gestionar roles/permisos desde el sistema. *(✅ Realizado y validado)*
 
 ---
 
@@ -66,8 +65,7 @@ El desarrollo se divide en **2 etapas** con **8 fases** en total:
 | Visualizar Detalle de Trabajo | `OperadorController` | `operador/reconexion_detalle.php`<br>`operador/reclamo_detalle.php` | `ApiClient.php` (cURL GET)<br>GPS Google Maps + Fotos |
 | Concluir Trabajo Asignado | `OperadorController` | Formulario en vista detalle | `ApiClient.php` (cURL PUT / POST) |
 
-**Entregable:** Un operador inicia sesión, el sistema detecta su especialidad (Reconexión, Maestro de alcantarillado, Agua Potable), lista sus trabajos pendientes desde la API externa con optimización móvil, permite inspeccionar el detalle (con socio solicitante, ubicación, ruta GPS y foto en vivo) y enviar la conclusión al servidor externo.  
-**Archivo de Resumen:** [`Docs/fabian/realizado/modulo_operador_completado.md`](file:///c:/Proyectos/Cosmol_reportes/Docs/fabian/realizado/modulo_operador_completado.md) *(✅ Realizado y validado)*
+**Entregable:** Un operador inicia sesión, el sistema detecta su especialidad (Reconexión, Maestro de alcantarillado, Agua Potable), lista sus trabajos pendientes desde la API externa con optimización móvil, permite inspeccionar el detalle (con socio solicitante, ubicación, ruta GPS y foto en vivo) y enviar la conclusión al servidor externo. *(✅ Realizado y validado)*
 
 ---
 
@@ -81,8 +79,7 @@ El desarrollo se divide en **2 etapas** con **8 fases** en total:
 | Supervisar Trabajos Externos | `AdministradorController` | `administrador/trabajos.php` | `ApiClient.php` (APIs Reconexiones y Reclamos) |
 | Ficha Supervisada de Trabajo | `AdministradorController` | `administrador/trabajo_detalle_*.php` | `ApiClient.php` (Solo lectura + GPS/Foto) |
 
-**Entregable:** Panel administrativo con supervisión consolidada de reconexiones y reclamos externos, gestión de personal con especialidad y dashboard con métricas en tiempo real.  
-**Archivo de Resumen:** [`Docs/fabian/realizado/fase_7_modulo_administrador_completado.md`](file:///c:/Proyectos/Cosmol_reportes/Docs/fabian/realizado/fase_7_modulo_administrador_completado.md) *(✅ Realizado y validado)*
+**Entregable:** Panel administrativo con supervisión consolidada de reconexiones y reclamos externos, gestión de personal con especialidad y dashboard con métricas en tiempo real. *(✅ Realizado y validado)*
 
 ---
 
@@ -95,8 +92,7 @@ El desarrollo se divide en **2 etapas** con **8 fases** en total:
 | Visualizar y Filtrar Reporte | `ReporteController` | `reportes/visualizar.php` | `Reporte.php` |
 | Exportar Reporte CSV | `ReporteController` | Generación stream CSV | `Reporte.php` |
 
-**Entregable:** Interfaz con filtros combinados (fecha y tipo de consulta), tabla paginada con badges y exportación directa a CSV con soporte de caracteres especiales (BOM UTF-8) para Excel.  
-**Archivo de Resumen:** [`Docs/fabian/realizado/fase_8_modulo_reportes_completado.md`](file:///c:/Proyectos/Cosmol_reportes/Docs/fabian/realizado/fase_8_modulo_reportes_completado.md) *(✅ Realizado y validado)*
+**Entregable:** Interfaz con filtros combinados (fecha y tipo de consulta), tabla paginada con badges y exportación directa a CSV con soporte de caracteres especiales (BOM UTF-8) para Excel. *(✅ Realizado y validado)*
 
 
 ---
@@ -142,7 +138,7 @@ Cada fase seguirá este ciclo:
 ```
   ┌─────────────────────────────────────────────────┐
   │  1. PLANIFICAR                                   │
-  │     Crear plan en Docs/fabian/fase_N_nombre.md   │
+  │     Crear plan en Docs/plan_nombre.md           │
   │     Revisar y aprobar antes de codificar         │
   ├─────────────────────────────────────────────────┤
   │  2. IMPLEMENTAR                                  │
@@ -151,7 +147,7 @@ Cada fase seguirá este ciclo:
   ├─────────────────────────────────────────────────┤
   │  3. VERIFICAR                                    │
   │     Cumplir el checklist final del plan          │
-  │     Probar en el navegador y en pgAdmin4         │
+  │     Probar en el navegador y en base de datos    │
   ├─────────────────────────────────────────────────┤
   │  4. SIGUIENTE FASE                               │
   │     Solo avanzar si la verificación pasa         │
@@ -175,17 +171,19 @@ Cada fase seguirá este ciclo:
 
 ---
 
-## Estructura de Planes en Docs/fabian/
+## Estructura de Documentación en Docs/
 
 ```
-Docs/fabian/
-├── realizado/
-│   ├── implementacion_inicial.md                  ← ✅ Etapa A completa (Fases 1–4)
-│   ├── fase_5_seguridad_completado.md             ← ✅ Fase 5 completa (Seguridad)
-│   ├── fase_6_modulo_operador_completado.md       ← ✅ Fase 6 completa (Operador)
-│   ├── fase_7_modulo_administrador_completado.md  ← ✅ Fase 7 completa (Administrador)
-│   └── fase_8_modulo_reportes_completado.md       ← ✅ Fase 8 completa (Reportes)
-└── pendiente/                                     ← Detalle de los pasos ejecutados
+Docs/
+├── despliegue/                                    ← Guías de despliegue y desarrollo en producción
+│   ├── despliegue_produccion.md
+│   ├── guia_desarrollo_en_produccion.md
+│   └── sin_conexion.md
+├── integracion_chatbot_whatsapp.md                ← Especificación técnica de integración Chatbot
+├── integracion_app_movil.md                       ← Especificación técnica de integración App Móvil
+├── plan_limpieza_archivos.md                      ← Plan de depuración y optimización de arquitectura
+├── plan_optimizacion_consultas_chatbot.md         ← Plan de optimización y corte visual Chatbot
+└── plan_optimizacion_consultas_app_movil.md       ← Plan de optimización y corte visual App Móvil
 ```
 
 ---

@@ -7,6 +7,8 @@
  * 
  * @var array $trabajos
  */
+
+$esAdmin = function_exists('hasRole') ? hasRole('Administrador') : (isset($_SESSION['usuario']['nombre_rol']) && $_SESSION['usuario']['nombre_rol'] === 'Administrador');
 ?>
 <div class="d-block d-md-none p-3" id="listaMobileNoConcluidos">
     <?php foreach ($trabajos as $trabajo): ?>
@@ -19,11 +21,25 @@
         $idTipoRecl = isset($trabajo['id_tipo_reclamo']) ? (int)$trabajo['id_tipo_reclamo'] : 0;
         $nombreSocio = isset($trabajo['nombre_socio']) ? trim($trabajo['nombre_socio']) : 'Sin nombre registrado';
         $codSocio    = isset($trabajo['cod_socio']) ? trim($trabajo['cod_socio']) : '';
-        $coords      = isset($trabajo['coordenadas_gps']) ? preg_replace('/\s+/', '', $trabajo['coordenadas_gps']) : '';
+        $rawCoords   = isset($trabajo['coordenadas_gps']) ? $trabajo['coordenadas_gps'] : '';
+        $direccion   = isset($trabajo['direccion_predio']) ? trim($trabajo['direccion_predio']) : '';
+        $gpsInfo     = function_exists('normalizarYValidarGps') 
+            ? normalizarYValidarGps($rawCoords, $direccion) 
+            : ['esGps' => false, 'urlMaps' => '', 'urlDomicilio' => '', 'enMontero' => false];
         
+        $operadorReporta = !empty($trabajo['operador_reporta']) 
+            ? $trabajo['operador_reporta'] 
+            : (!empty($trabajo['nombre_operador']) ? $trabajo['nombre_operador'] : 'No asignado');
+        $fechaSeguimiento = !empty($trabajo['fecha_seguimiento']) ? $trabajo['fecha_seguimiento'] : '';
+
         $estCalc = isset($trabajo['estado_calculado']) 
             ? $trabajo['estado_calculado'] 
             : (isset($trabajo['estado']) ? $trabajo['estado'] : 'NO CONCLUIDO');
+
+        $fechaReg = !empty($trabajo['fecha_registro']) ? $trabajo['fecha_registro'] : '';
+        $plazo = function_exists('calcularPlazo24h') 
+            ? calcularPlazo24h($fechaReg, $estCalc) 
+            : ['fechaLlegada' => $fechaReg, 'label' => '24h', 'badgeClass' => 'bg-light text-secondary', 'fechaLimite' => '', 'estadoPlazo' => 'desconocido'];
 
         $glosaMostrar = !empty($trabajo['glosa_interna']) 
             ? $trabajo['glosa_interna'] 
@@ -60,9 +76,34 @@
                 <?php endif; ?>
             </div>
 
+            <?php if (!empty($plazo['fechaLlegada']) && $plazo['fechaLlegada'] !== '—'): ?>
+                <div class="d-flex align-items-center justify-content-between text-secondary font-monospace mt-1 mb-1.5" style="font-size: 0.75rem;">
+                    <span><i class="bi bi-clock text-muted me-1"></i><?= $plazo['fechaLlegada'] ?></span>
+                    <?php if ($plazo['estadoPlazo'] !== 'desconocido'): ?>
+                        <span class="badge <?= $plazo['badgeClass'] ?>" style="font-size: 0.68rem;" title="Límite 24h: <?= $plazo['fechaLimite'] ?>">
+                            <?= $plazo['label'] ?>
+                        </span>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+
             <div class="fw-semibold text-dark"><?= htmlspecialchars($nombreSocio, ENT_QUOTES, 'UTF-8') ?></div>
             <?php if ($codSocio): ?>
                 <div class="text-secondary font-monospace small">Cód. <?= htmlspecialchars($codSocio, ENT_QUOTES, 'UTF-8') ?></div>
+            <?php endif; ?>
+
+            <?php if ($esAdmin): ?>
+                <div class="mt-2 text-secondary small d-flex align-items-center justify-content-between flex-wrap gap-1 p-2 rounded bg-light border" style="border-color: #f1f5f9;">
+                    <span>
+                        <span class="text-muted">Operador:</span>
+                        <strong class="text-dark"><?= htmlspecialchars($operadorReporta, ENT_QUOTES, 'UTF-8') ?></strong>
+                    </span>
+                    <?php if (!empty($fechaSeguimiento)): ?>
+                        <span class="font-monospace text-muted" style="font-size: 0.72rem;">
+                            <?= htmlspecialchars(date('d/m/Y H:i', strtotime($fechaSeguimiento)), ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                    <?php endif; ?>
+                </div>
             <?php endif; ?>
 
             <div class="mt-2.5">
@@ -73,9 +114,21 @@
             </div>
 
             <div class="d-flex justify-content-end align-items-center gap-2 mt-3 pt-2 border-top" style="border-color: #f1f5f9;">
-                <?php if (!empty($coords)): ?>
-                    <a href="https://www.google.com/maps?q=<?= urlencode($coords) ?>" target="_blank" class="btn btn-sm btn-outline-secondary px-3">
-                        GPS
+                <?php if (!empty($gpsInfo['esGps'])): ?>
+                    <a href="<?= htmlspecialchars($gpsInfo['urlMaps'], ENT_QUOTES, 'UTF-8') ?>" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       class="btn btn-sm btn-outline-danger px-3 <?= empty($gpsInfo['enMontero']) ? 'border-warning text-warning-emphasis' : '' ?>"
+                       title="<?= empty($gpsInfo['enMontero']) ? 'Ubicación GPS fuera de Montero' : 'Ver ubicación GPS' ?>">
+                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>GPS
+                    </a>
+                <?php elseif (!empty($gpsInfo['urlDomicilio'])): ?>
+                    <a href="<?= htmlspecialchars($gpsInfo['urlDomicilio'], ENT_QUOTES, 'UTF-8') ?>" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       class="btn btn-sm btn-outline-secondary px-2.5"
+                       title="Buscar domicilio en Montero">
+                        <i class="bi bi-house me-1"></i>Domicilio
                     </a>
                 <?php endif; ?>
                 <a href="/administrador/trabajos/detalle?tipo=<?= urlencode($tipoTrabajo) ?>&id=<?= urlencode($idStr) ?>&origen=no_concluidos" class="btn btn-sm btn-primary px-3">

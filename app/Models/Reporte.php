@@ -32,13 +32,13 @@ class Reporte extends Model
     }
 
     /**
-     * Obtiene los tipos de consulta correspondientes a la App Móvil (1, 2, 3, 5, 9, 10, 11, 12).
+     * Obtiene los tipos de consulta consolidados correspondientes a la App Móvil (1, 5, 9, 10).
      *
      * @return array
      */
     public function getTiposConsultaApp()
     {
-        $sql = "SELECT id_tipo, nombre FROM tipo_consulta WHERE id_tipo IN (1, 2, 3, 5, 9, 10, 11, 12) ORDER BY CASE id_tipo WHEN 1 THEN 1 WHEN 5 THEN 2 WHEN 9 THEN 3 WHEN 10 THEN 4 WHEN 12 THEN 5 ELSE id_tipo END ASC";
+        $sql = "SELECT id_tipo, nombre FROM tipo_consulta WHERE id_tipo IN (1, 5, 9, 10) ORDER BY CASE id_tipo WHEN 1 THEN 1 WHEN 5 THEN 2 WHEN 9 THEN 3 WHEN 10 THEN 4 ELSE id_tipo END ASC";
         $stmt = $this->db()->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -65,6 +65,7 @@ class Reporte extends Model
                     LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                     WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
                       AND (u.username != 'app_movil' OR u.username IS NULL)
+                      AND (c.id_usuario != 3 OR c.id_usuario IS NULL)
         ";
 
         $params = [];
@@ -115,16 +116,18 @@ class Reporte extends Model
         $sql = "SELECT 
                     COALESCE(NULLIF(c.codigo_socio, 0)::text, COALESCE(NULLIF(c.telefono, ''), ('ID_' || c.id_consulta::text))) AS socio_key,
                     c.codigo_socio,
-                    MAX(c.nombres) AS nombres,
-                    MAX(c.telefono) AS telefono,
+                    COALESCE((ARRAY_AGG(c.nombres ORDER BY c.id_consulta DESC) FILTER (WHERE c.nombres IS NOT NULL AND c.nombres != ''))[1], MAX(c.nombres)) AS nombres,
+                    COALESCE((ARRAY_AGG(c.telefono ORDER BY c.id_consulta DESC) FILTER (WHERE c.telefono IS NOT NULL AND c.telefono != ''))[1], MAX(c.telefono)) AS telefono,
                     COUNT(c.id_consulta) AS total_consultas,
-                    MAX(c.fecha_consulta) AS ultima_fecha,
-                    MAX(c.hora_consulta) AS ultima_hora
+                    (ARRAY_AGG(c.fecha_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_fecha,
+                    (ARRAY_AGG(c.hora_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_hora,
+                    MAX(c.id_consulta) AS max_id
                 FROM consulta c
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
-                  AND (u.username != 'app_movil' OR u.username IS NULL)";
+                  AND (u.username != 'app_movil' OR u.username IS NULL)
+                  AND (c.id_usuario != 3 OR c.id_usuario IS NULL)";
 
         $params = [];
 
@@ -149,7 +152,7 @@ class Reporte extends Model
         }
 
         $sql .= " GROUP BY socio_key, c.codigo_socio";
-        $sql .= " ORDER BY ultima_fecha DESC, ultima_hora DESC, socio_key DESC";
+        $sql .= " ORDER BY max_id DESC";
         $sql .= " LIMIT :limit OFFSET :offset";
 
         $stmt = $this->db()->prepare($sql);
@@ -176,7 +179,8 @@ class Reporte extends Model
                 FROM consulta c
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
-                  AND (u.username != 'app_movil' OR u.username IS NULL)";
+                  AND (u.username != 'app_movil' OR u.username IS NULL)
+                  AND (c.id_usuario != 3 OR c.id_usuario IS NULL)";
 
         $params = [];
 
@@ -242,6 +246,7 @@ class Reporte extends Model
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
                   AND (u.username != 'app_movil' OR u.username IS NULL)
+                  AND (c.id_usuario != 3 OR c.id_usuario IS NULL)
                   AND COALESCE(NULLIF(c.codigo_socio, 0)::text, COALESCE(NULLIF(c.telefono, ''), ('ID_' || c.id_consulta::text))) IN (" . implode(', ', $inPlaceholders) . ")";
 
         if (!empty($filtros['fecha_inicio'])) {
@@ -259,7 +264,7 @@ class Reporte extends Model
             $params[':id_tipo'] = $filtros['id_tipo'];
         }
 
-        $sql .= " ORDER BY c.fecha_consulta DESC, c.hora_consulta DESC, c.id_consulta DESC";
+        $sql .= " ORDER BY c.id_consulta DESC";
 
         $stmt = $this->db()->prepare($sql);
         $stmt->execute($params);
@@ -283,15 +288,17 @@ class Reporte extends Model
         $sql = "SELECT 
                     COALESCE(NULLIF(c.codigo_socio, 0)::text, COALESCE(NULLIF(c.telefono, ''), ('ID_' || c.id_consulta::text))) AS socio_key,
                     c.codigo_socio,
-                    MAX(c.nombres) AS nombres,
-                    MAX(c.telefono) AS telefono,
+                    COALESCE((ARRAY_AGG(c.nombres ORDER BY c.id_consulta DESC) FILTER (WHERE c.nombres IS NOT NULL AND c.nombres != ''))[1], MAX(c.nombres)) AS nombres,
+                    COALESCE((ARRAY_AGG(c.telefono ORDER BY c.id_consulta DESC) FILTER (WHERE c.telefono IS NOT NULL AND c.telefono != ''))[1], MAX(c.telefono)) AS telefono,
                     COUNT(c.id_consulta) AS total_consultas,
-                    MAX(c.fecha_consulta) AS ultima_fecha,
-                    MAX(c.hora_consulta) AS ultima_hora
+                    (ARRAY_AGG(c.fecha_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_fecha,
+                    (ARRAY_AGG(c.hora_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_hora,
+                    MAX(c.id_consulta) AS max_id
                 FROM consulta c
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
-                  AND (u.username != 'app_movil' OR u.username IS NULL)";
+                  AND (u.username != 'app_movil' OR u.username IS NULL)
+                  AND (c.id_usuario != 3 OR c.id_usuario IS NULL)";
 
         $params = [];
 
@@ -316,7 +323,7 @@ class Reporte extends Model
         }
 
         $sql .= " GROUP BY socio_key, c.codigo_socio";
-        $sql .= " ORDER BY ultima_fecha DESC, ultima_hora DESC, socio_key DESC";
+        $sql .= " ORDER BY max_id DESC";
 
         $stmt = $this->db()->prepare($sql);
         $stmt->execute($params);
@@ -333,7 +340,8 @@ class Reporte extends Model
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
-                  AND (u.username != 'app_movil' OR u.username IS NULL)";
+                  AND (u.username != 'app_movil' OR u.username IS NULL)
+                  AND (c.id_usuario != 3 OR c.id_usuario IS NULL)";
 
         $params = [];
 
@@ -357,7 +365,7 @@ class Reporte extends Model
             $params[':buscar'] = '%' . $filtros['buscar'] . '%';
         }
 
-        $sql .= " ORDER BY c.fecha_consulta DESC, c.hora_consulta DESC, c.id_consulta DESC";
+        $sql .= " ORDER BY c.id_consulta DESC";
         $sql .= " LIMIT :limit OFFSET :offset";
 
         $stmt = $this->db()->prepare($sql);
@@ -381,7 +389,8 @@ class Reporte extends Model
                 FROM consulta c
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
-                  AND (u.username != 'app_movil' OR u.username IS NULL)";
+                  AND (u.username != 'app_movil' OR u.username IS NULL)
+                  AND (c.id_usuario != 3 OR c.id_usuario IS NULL)";
 
         $params = [];
 
@@ -420,7 +429,8 @@ class Reporte extends Model
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
                 WHERE (c.tipo_ubicacion != 'APP_MOVIL' OR c.tipo_ubicacion IS NULL)
-                  AND (u.username != 'app_movil' OR u.username IS NULL)";
+                  AND (u.username != 'app_movil' OR u.username IS NULL)
+                  AND (c.id_usuario != 3 OR c.id_usuario IS NULL)";
 
         $params = [];
 
@@ -444,7 +454,7 @@ class Reporte extends Model
             $params[':buscar'] = '%' . $filtros['buscar'] . '%';
         }
 
-        $sql .= " ORDER BY c.fecha_consulta DESC, c.hora_consulta DESC, c.id_consulta DESC";
+        $sql .= " ORDER BY c.id_consulta DESC";
 
         $stmt = $this->db()->prepare($sql);
         $stmt->execute($params);
@@ -457,7 +467,7 @@ class Reporte extends Model
 
     /**
      * Obtiene el conteo agrupado por tipo para las tarjetas KPI de la App Móvil.
-     * Tipos: 1 (Acceso), 3 (Consumo), 9 (PDF), 10 (Multipago), 11 (Pago al Paso), 12 (QR).
+     * Tipos consolidados: 1 (Acceso), 5 (Reconexión), 9 (Factura PDF), 10 (Multipago).
      */
     public function getTotalesPorTipoApp($filtros = [])
     {
@@ -471,7 +481,8 @@ class Reporte extends Model
                     SELECT c.id_consulta, c.id_tipo
                     FROM consulta c
                     LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                    WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')
+                    WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
+                      AND c.id_tipo IN (1, 5, 9, 10)
         ";
 
         $params = [];
@@ -489,15 +500,14 @@ class Reporte extends Model
         }
 
         $sql .= " ) c ON t.id_tipo = c.id_tipo
-                WHERE t.id_tipo IN (1, 5, 9, 10, 12)
+                WHERE t.id_tipo IN (1, 5, 9, 10)
                 GROUP BY t.id_tipo, t.nombre, t.descripcion
                 ORDER BY CASE t.id_tipo
                     WHEN 1 THEN 1
                     WHEN 5 THEN 2
                     WHEN 9 THEN 3
                     WHEN 10 THEN 4
-                    WHEN 12 THEN 5
-                    ELSE 6
+                    ELSE 5
                 END";
 
         $stmt = $this->db()->prepare($sql);
@@ -518,15 +528,17 @@ class Reporte extends Model
         $sql = "SELECT 
                     COALESCE(NULLIF(c.codigo_socio, 0)::text, COALESCE(NULLIF(c.telefono, ''), ('ID_' || c.id_consulta::text))) AS socio_key,
                     c.codigo_socio,
-                    MAX(c.nombres) AS nombres,
-                    MAX(c.telefono) AS telefono,
+                    COALESCE((ARRAY_AGG(c.nombres ORDER BY c.id_consulta DESC) FILTER (WHERE c.nombres IS NOT NULL AND c.nombres != ''))[1], MAX(c.nombres)) AS nombres,
+                    COALESCE((ARRAY_AGG(c.telefono ORDER BY c.id_consulta DESC) FILTER (WHERE c.telefono IS NOT NULL AND c.telefono != ''))[1], MAX(c.telefono)) AS telefono,
                     COUNT(c.id_consulta) AS total_consultas,
-                    MAX(c.fecha_consulta) AS ultima_fecha,
-                    MAX(c.hora_consulta) AS ultima_hora
+                    (ARRAY_AGG(c.fecha_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_fecha,
+                    (ARRAY_AGG(c.hora_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_hora,
+                    MAX(c.id_consulta) AS max_id
                 FROM consulta c
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')";
+                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
+                  AND c.id_tipo IN (1, 5, 9, 10)";
 
         $params = [];
 
@@ -551,7 +563,7 @@ class Reporte extends Model
         }
 
         $sql .= " GROUP BY socio_key, c.codigo_socio";
-        $sql .= " ORDER BY ultima_fecha DESC, ultima_hora DESC, socio_key DESC";
+        $sql .= " ORDER BY max_id DESC";
         $sql .= " LIMIT :limit OFFSET :offset";
 
         $stmt = $this->db()->prepare($sql);
@@ -577,7 +589,8 @@ class Reporte extends Model
         $sql = "SELECT COUNT(DISTINCT COALESCE(NULLIF(c.codigo_socio, 0)::text, COALESCE(NULLIF(c.telefono, ''), ('ID_' || c.id_consulta::text))))
                 FROM consulta c
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')";
+                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
+                  AND c.id_tipo IN (1, 5, 9, 10)";
 
         $params = [];
 
@@ -641,7 +654,8 @@ class Reporte extends Model
                 FROM consulta c
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')
+                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
+                  AND c.id_tipo IN (1, 5, 9, 10)
                   AND COALESCE(NULLIF(c.codigo_socio, 0)::text, COALESCE(NULLIF(c.telefono, ''), ('ID_' || c.id_consulta::text))) IN (" . implode(', ', $inPlaceholders) . ")";
 
         if (!empty($filtros['fecha_inicio'])) {
@@ -659,7 +673,7 @@ class Reporte extends Model
             $params[':id_tipo'] = $filtros['id_tipo'];
         }
 
-        $sql .= " ORDER BY c.fecha_consulta DESC, c.hora_consulta DESC, c.id_consulta DESC";
+        $sql .= " ORDER BY c.id_consulta DESC";
 
         $stmt = $this->db()->prepare($sql);
         $stmt->execute($params);
@@ -683,14 +697,16 @@ class Reporte extends Model
         $sql = "SELECT 
                     COALESCE(NULLIF(c.codigo_socio, 0)::text, COALESCE(NULLIF(c.telefono, ''), ('ID_' || c.id_consulta::text))) AS socio_key,
                     c.codigo_socio,
-                    MAX(c.nombres) AS nombres,
-                    MAX(c.telefono) AS telefono,
+                    COALESCE((ARRAY_AGG(c.nombres ORDER BY c.id_consulta DESC) FILTER (WHERE c.nombres IS NOT NULL AND c.nombres != ''))[1], MAX(c.nombres)) AS nombres,
+                    COALESCE((ARRAY_AGG(c.telefono ORDER BY c.id_consulta DESC) FILTER (WHERE c.telefono IS NOT NULL AND c.telefono != ''))[1], MAX(c.telefono)) AS telefono,
                     COUNT(c.id_consulta) AS total_consultas,
-                    MAX(c.fecha_consulta) AS ultima_fecha,
-                    MAX(c.hora_consulta) AS ultima_hora
+                    (ARRAY_AGG(c.fecha_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_fecha,
+                    (ARRAY_AGG(c.hora_consulta ORDER BY c.id_consulta DESC))[1] AS ultima_hora,
+                    MAX(c.id_consulta) AS max_id
                 FROM consulta c
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')";
+                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
+                  AND c.id_tipo IN (1, 5, 9, 10)";
 
         $params = [];
 
@@ -715,7 +731,7 @@ class Reporte extends Model
         }
 
         $sql .= " GROUP BY socio_key, c.codigo_socio";
-        $sql .= " ORDER BY ultima_fecha DESC, ultima_hora DESC, socio_key DESC";
+        $sql .= " ORDER BY max_id DESC";
 
         $stmt = $this->db()->prepare($sql);
         $stmt->execute($params);
@@ -731,7 +747,8 @@ class Reporte extends Model
                 FROM consulta c
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')";
+                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
+                  AND c.id_tipo IN (1, 5, 9, 10)";
 
         $params = [];
 
@@ -755,7 +772,7 @@ class Reporte extends Model
             $params[':buscar'] = '%' . $filtros['buscar'] . '%';
         }
 
-        $sql .= " ORDER BY c.fecha_consulta DESC, c.hora_consulta DESC, c.id_consulta DESC";
+        $sql .= " ORDER BY c.id_consulta DESC";
         $sql .= " LIMIT :limit OFFSET :offset";
 
         $stmt = $this->db()->prepare($sql);
@@ -778,7 +795,8 @@ class Reporte extends Model
         $sql = "SELECT COUNT(*)
                 FROM consulta c
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')";
+                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
+                  AND c.id_tipo IN (1, 5, 9, 10)";
 
         $params = [];
 
@@ -816,7 +834,8 @@ class Reporte extends Model
                 FROM consulta c
                 LEFT JOIN tipo_consulta t ON c.id_tipo = t.id_tipo
                 LEFT JOIN usuario u ON c.id_usuario = u.id_usuario
-                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil')";
+                WHERE (c.tipo_ubicacion = 'APP_MOVIL' OR u.username = 'app_movil' OR c.id_usuario = 3)
+                  AND c.id_tipo IN (1, 5, 9, 10)";
 
         $params = [];
 
@@ -840,7 +859,7 @@ class Reporte extends Model
             $params[':buscar'] = '%' . $filtros['buscar'] . '%';
         }
 
-        $sql .= " ORDER BY c.fecha_consulta DESC, c.hora_consulta DESC, c.id_consulta DESC";
+        $sql .= " ORDER BY c.id_consulta DESC";
 
         $stmt = $this->db()->prepare($sql);
         $stmt->execute($params);

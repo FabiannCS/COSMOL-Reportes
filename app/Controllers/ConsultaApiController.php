@@ -10,30 +10,73 @@ class ConsultaApiController extends Controller
 {
     public function registrar()
     {
-        // 1. Validar Token de Seguridad
-        $tokenEsperado = getenv('REPORTES_API_TOKEN') ?: '';
-        $tokenRecibido = $_SERVER['HTTP_X_REPORTES_TOKEN'] ?? $_SERVER['HTTP_X_INTERNAL_TOKEN'] ?? '';
-        if (empty($tokenRecibido) && function_exists('getallheaders')) {
-            $headers = getallheaders();
-            $tokenRecibido = $headers['X-Reportes-Token'] ?? $headers['x-reportes-token'] ?? $headers['X-Internal-Token'] ?? $headers['x-internal-token'] ?? '';
+        // 0. Restricción de Origen (Opcional - solo si se activa explícitamente en .env)
+        // Por defecto está DESACTIVADA para asegurar que peticiones de servicios externos o proxies no se bloqueen.
+        // La seguridad principal y soberana del endpoint radica en el token secreto X-Reportes-Token (M2M).
+        $restrictPrivate = getenv('API_RESTRICT_PRIVATE_NETWORK');
+        $shouldRestrict = ($restrictPrivate === 'true' || $restrictPrivate === '1');
+
+        if ($shouldRestrict) {
+            // Evaluamos la IP de la conexión directa (REMOTE_ADDR), que es el servidor remitente (FastAPI / Chatbot).
+            // NOTA: NO evaluamos HTTP_X_FORWARDED_FOR aquí para evitar bloquear consultas de socios
+            // que usan la App Móvil desde redes 4G/LTE o IPs públicas externas.
+            $clientIp = isset($_SERVER['REMOTE_ADDR']) ? trim($_SERVER['REMOTE_ADDR']) : '';
+
+            $allowedIpsEnv = getenv('API_ALLOWED_IPS') ?: '';
+            $allowedList = array_filter(array_map('trim', explode(',', $allowedIpsEnv)));
+
+            $isExplicitAllowed = in_array($clientIp, $allowedList, true);
+            $isPrivateOrLocal  = ($clientIp !== '' && filter_var($clientIp, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false);
+
+            if (!$isExplicitAllowed && !$isPrivateOrLocal) {
+                http_response_code(403);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode([
+                    'status'  => 'error',
+                    'message' => 'Acceso denegado: Origen no autorizado para registrar consultas'
+                ], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
         }
 
-        if (empty($tokenEsperado) || $tokenRecibido !== $tokenEsperado) {
+        // 1. Validar Token de Seguridad (Comparación en tiempo constante contra Timing Attacks)
+        $tokenEsperado = (string)(getenv('REPORTES_API_TOKEN') ?: '');
+        $tokenRecibido = isset($_SERVER['HTTP_X_REPORTES_TOKEN']) ? $_SERVER['HTTP_X_REPORTES_TOKEN'] : (isset($_SERVER['HTTP_X_INTERNAL_TOKEN']) ? $_SERVER['HTTP_X_INTERNAL_TOKEN'] : '');
+        if (empty($tokenRecibido) && function_exists('getallheaders')) {
+            $headers = getallheaders();
+            $tokenRecibido = isset($headers['X-Reportes-Token']) ? $headers['X-Reportes-Token'] :
+                (isset($headers['x-reportes-token']) ? $headers['x-reportes-token'] :
+                (isset($headers['X-Internal-Token']) ? $headers['X-Internal-Token'] :
+                (isset($headers['x-internal-token']) ? $headers['x-internal-token'] : '')));
+        }
+
+        if (empty($tokenEsperado) || !hash_equals($tokenEsperado, (string)$tokenRecibido)) {
             http_response_code(401);
-            echo json_encode(['status' => 'error', 'message' => 'Token no autorizado']);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['status' => 'error', 'message' => 'Token no autorizado'], JSON_UNESCAPED_UNICODE);
             exit;
         }
 
-        // 2. Leer JSON de entrada
-        $input = json_decode(file_get_contents('php://input'), true);
-        if (!$input) {
+        // 2. Leer JSON de entrada con límite de tamaño (Protección contra DoS por memoria)
+        $rawBody = file_get_contents('php://input');
+        if (strlen($rawBody) > 65536) { // Límite defensivo de 64 KB
+            http_response_code(413);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['status' => 'error', 'message' => 'Cuerpo de la petición excede el tamaño máximo permitido'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        $input = json_decode($rawBody, true);
+        if (!is_array($input)) {
             http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'Cuerpo JSON inválido']);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['status' => 'error', 'message' => 'Cuerpo JSON inválido'], JSON_UNESCAPED_UNICODE);
             exit;
         }
 
         $codigoSocio = isset($input['codigo_socio']) ? (int)$input['codigo_socio'] : 0;
-        $nombres     = isset($input['nombres']) ? trim($input['nombres']) : 'Socio';
+        $nombresRaw  = isset($input['nombres']) ? trim((string)$input['nombres']) : 'Socio';
+        $nombres     = mb_substr($nombresRaw, 0, 150, 'UTF-8');
         $idTipo      = isset($input['id_tipo']) ? (int)$input['id_tipo'] : null;
 
         // Auto-detectar Reclamo o Reconexión si envían el JSON directamente de la API externa
@@ -45,14 +88,19 @@ class ConsultaApiController extends Controller
             }
         }
 
-        $fecha         = isset($input['fecha_consulta']) ? $input['fecha_consulta'] : date('Y-m-d');
-        $hora          = isset($input['hora_consulta']) ? $input['hora_consulta'] : date('H:i:s');
-        $telefono      = isset($input['telefono']) && !empty($input['telefono']) ? trim((string)$input['telefono']) : null;
-        $tipoUbicacion = isset($input['tipo_ubicacion']) && !empty($input['tipo_ubicacion']) ? trim((string)$input['tipo_ubicacion']) : null;
+        $fecha         = isset($input['fecha_consulta']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $input['fecha_consulta']) ? $input['fecha_consulta'] : date('Y-m-d');
+        $hora          = isset($input['hora_consulta']) && preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $input['hora_consulta']) ? $input['hora_consulta'] : date('H:i:s');
+        $telefonoRaw   = isset($input['telefono']) && !empty($input['telefono']) ? trim((string)$input['telefono']) : null;
+        $telefono      = $telefonoRaw !== null ? mb_substr($telefonoRaw, 0, 30, 'UTF-8') : null;
+        $tipoUbicacion = isset($input['tipo_ubicacion']) && !empty($input['tipo_ubicacion']) ? strtoupper(trim((string)$input['tipo_ubicacion'])) : null;
+        if ($tipoUbicacion !== null) {
+            $tipoUbicacion = mb_substr($tipoUbicacion, 0, 20, 'UTF-8');
+        }
 
         if ($codigoSocio <= 0 || !$idTipo) {
             http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'Parámetros obligatorios faltantes']);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['status' => 'error', 'message' => 'Parámetros obligatorios faltantes o inválidos'], JSON_UNESCAPED_UNICODE);
             exit;
         }
 
@@ -103,14 +151,26 @@ class ConsultaApiController extends Controller
             ]);
 
             http_response_code(201);
+            header('Content-Type: application/json; charset=utf-8');
             echo json_encode([
                 'status'  => 'success',
                 'message' => 'Consulta registrada exitosamente',
                 'canal'   => $usernameSistema
-            ]);
+            ], JSON_UNESCAPED_UNICODE);
         } catch (\Exception $e) {
+            error_log("Error en ConsultaApiController::registrar: " . $e->getMessage());
             http_response_code(500);
-            echo json_encode(['status' => 'error', 'message' => 'Error interno al guardar', 'details' => $e->getMessage()]);
+            header('Content-Type: application/json; charset=utf-8');
+
+            $isDebug = (getenv('APP_DEBUG') === 'true' || getenv('APP_DEBUG') === '1');
+            $errResponse = [
+                'status'  => 'error',
+                'message' => 'Error interno al procesar la solicitud'
+            ];
+            if ($isDebug) {
+                $errResponse['details'] = $e->getMessage();
+            }
+            echo json_encode($errResponse, JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
