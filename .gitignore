@@ -1,4 +1,6 @@
 .env
+.env.example
+.env.*
 /vendor/
 .DS_Store
 Thumbs.db

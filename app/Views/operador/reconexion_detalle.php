@@ -295,27 +295,18 @@ $estadoInterno = isset($trabajo['estado_interno']) ? (string)$trabajo['estado_in
                             </div>
                         <?php else: ?>
                             <!-- Aviso: Solicitud en Domicilio Propio / Hogar del Socio -->
-                            <div class="p-3 rounded bg-light border d-flex flex-column gap-2" style="border-color: #cbd5e1 !important;">
-                                <div class="d-flex align-items-start gap-3">
-                                    <div class="p-2 rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px;">
-                                        <i class="bi bi-house-check-fill fs-5"></i>
+                            <div class="p-3 rounded bg-light border d-flex align-items-start gap-3" style="border-color: #cbd5e1 !important;">
+                                <div class="p-2 rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px;">
+                                    <i class="bi bi-house-check-fill fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark fs-6 mb-1">
+                                        Reconexión en Domicilio Registrado
                                     </div>
-                                    <div>
-                                        <div class="fw-bold text-dark fs-6 mb-1">
-                                            Reconexión en Domicilio Registrado
-                                        </div>
-                                        <div class="text-secondary small mb-0">
-                                            El socio solicitó la reconexión en su domicilio registrado. Guiarse por la Zona, Ruta y Ubicación Catastral.
-                                        </div>
+                                    <div class="text-secondary small mb-0">
+                                        El socio solicitó la reconexión en su domicilio registrado. Guiarse por la Zona, Ruta y Ubicación Catastral.
                                     </div>
                                 </div>
-                                <?php if (!empty($urlDomicilio)): ?>
-                                    <div class="pt-2 border-top" style="border-color: #e2e8f0;">
-                                        <a href="<?= htmlspecialchars($urlDomicilio, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1.5" style="font-size: 0.8125rem;">
-                                            <i class="bi bi-geo-alt"></i> Buscar Dirección en Google Maps (Montero)
-                                        </a>
-                                    </div>
-                                <?php endif; ?>
                             </div>
                         <?php endif; ?>
 
