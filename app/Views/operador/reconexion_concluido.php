@@ -342,12 +342,12 @@ $glosaMostrar = !empty($glosaInterna) ? $glosaInterna : $glosaRegistro;
                                              alt="Foto del predio" 
                                              class="img-fluid rounded border mb-1" 
                                              style="max-height: 220px; width: auto; object-fit: contain;"
-                                             onerror="this.style.display='none'; document.getElementById('foto_error_rec_<?= $fotoId ?>').style.display='block';">
+                                             onerror="this.style.display='none'; document.getElementById('foto_error_rec_<?= $fotoId ?>').style.display='block'; var hint = document.getElementById('foto_hint_rec_<?= $fotoId ?>'); if (hint) hint.style.display='none';">
                                     </a>
-                                    <div id="foto_error_rec_<?= $fotoId ?>" style="display: none;" class="alert alert-warning small py-1.5 my-1">
-                                        <i class="bi bi-exclamation-circle text-warning me-1"></i> No se pudo cargar la vista previa de la imagen.
+                                    <div id="foto_error_rec_<?= $fotoId ?>" style="display: none;" class="alert alert-secondary small py-2 my-1 mb-0">
+                                        <i class="bi bi-clock-history text-secondary me-1"></i> Evidencia fotográfica no disponible (las imágenes de trabajos realizados se conservan durante 90 días).
                                     </div>
-                                    <div class="small text-secondary mt-1">
+                                    <div id="foto_hint_rec_<?= $fotoId ?>" class="small text-secondary mt-1">
                                         <i class="bi bi-zoom-in me-1"></i>Clic en la foto para ampliar
                                     </div>
                                 </div>
