@@ -5,7 +5,7 @@ RUN echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99no-check-
     && echo 'deb https://deb.debian.org/debian bullseye main' > /etc/apt/sources.list \
     && echo 'deb https://security.debian.org/debian-security bullseye-security main' >> /etc/apt/sources.list
 
-# Instalar libpq-dev para compilar pdo_pgsql
+# Instalar libpq-dev para compilar pdo_pgsql y utilidades mínimas
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libpq-dev \
     && rm -rf /var/lib/apt/lists/*
@@ -13,18 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Extensiones PHP: PDO + PostgreSQL + OPcache
 RUN docker-php-ext-install pdo pdo_pgsql opcache
 
-# Configuración de OPcache para desarrollo de alto rendimiento
-RUN echo '[opcache]\n\
-opcache.enable=1\n\
-opcache.enable_cli=0\n\
-opcache.memory_consumption=128\n\
-opcache.interned_strings_buffer=8\n\
-opcache.max_accelerated_files=4000\n\
-opcache.validate_timestamps=1\n\
-opcache.revalidate_freq=2\n\
-opcache.fast_shutdown=1' > /usr/local/etc/php/conf.d/opcache-recommended.ini
-
-# Módulos Apache: rewrite, deflate (compresión), expires (caché), headers
+# Módulos Apache: rewrite, deflate, expires, headers
 RUN a2enmod rewrite deflate expires headers \
     && echo 'ServerName localhost' >> /etc/apache2/apache2.conf
 
@@ -41,7 +30,20 @@ RUN echo '<Directory /var/www/html/public>\n\
 </Directory>' > /etc/apache2/conf-available/cosmol.conf \
     && a2enconf cosmol
 
-# Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
 WORKDIR /var/www/html
+
+# Copiar el código fuente del proyecto al contenedor
+COPY . /var/www/html
+
+# Copiar configuración optimizada de PHP y OPcache para producción
+COPY docker/php-prod.ini /usr/local/etc/php/conf.d/php-prod.ini
+
+# Copiar Composer e instalar autoloader optimizado de producción sin dependencias dev
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+RUN composer install --no-dev --optimize-autoloader --no-interaction \
+    && rm /usr/bin/composer
+
+# Asegurar permisos adecuados en el sistema de archivos del servidor web
+RUN chown -R www-data:www-data /var/www/html
+
+EXPOSE 80
